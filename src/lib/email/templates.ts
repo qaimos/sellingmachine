@@ -1,0 +1,96 @@
+import { formatMoney } from "../money";
+
+export type EmailLine = { title: string; quantity: number; priceCents: number };
+
+export type OrderEmail = {
+  storeName: string;
+  orderNumber: number;
+  email: string;
+  currency: string;
+  lines: EmailLine[];
+  subtotalCents: number;
+  shippingCents: number;
+  totalCents: number;
+  orderUrl: string;
+  supportEmail?: string;
+};
+
+export type RenderedEmail = { subject: string; html: string; text: string };
+
+export function renderOrderConfirmation(input: OrderEmail): RenderedEmail {
+  const subject = `Order ${input.orderNumber} confirmed at ${input.storeName}`;
+  const rows = input.lines
+    .map(
+      (line) =>
+        `<tr><td style="padding:8px 0;font-size:16px;">${escapeHtml(line.title)} × ${line.quantity}</td><td style="padding:8px 0;font-size:16px;text-align:right;">${formatMoney(line.priceCents * line.quantity, input.currency)}</td></tr>`,
+    )
+    .join("");
+  const html = layout({
+    title: subject,
+    preheader: `We received order ${input.orderNumber}.`,
+    body: `
+      <h1 style="font-size:24px;line-height:1.3;margin:0 0 12px;">Order ${input.orderNumber} is confirmed</h1>
+      <p style="font-size:16px;line-height:1.5;margin:0 0 16px;">Thanks for ordering from ${escapeHtml(input.storeName)}. We'll email you again when it ships.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+        <thead><tr><th scope="col" align="left" style="font-size:14px;text-align:left;">Item</th><th scope="col" align="right" style="font-size:14px;text-align:right;">Amount</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p style="font-size:16px;line-height:1.5;">Subtotal ${formatMoney(input.subtotalCents, input.currency)}<br>Shipping ${formatMoney(input.shippingCents, input.currency)}<br><strong>Total ${formatMoney(input.totalCents, input.currency)}</strong></p>
+      <p style="margin:24px 0;"><a href="${escapeHtml(input.orderUrl)}" style="background:#1c1915;color:#f4efe6;padding:12px 18px;text-decoration:none;display:inline-block;font-size:16px;">View your order</a></p>
+      <p style="font-size:14px;line-height:1.5;color:#3f3a34;">You received this because you placed an order at ${escapeHtml(input.storeName)}.${input.supportEmail ? ` Questions: ${escapeHtml(input.supportEmail)}.` : ""}</p>
+    `,
+  });
+  const text = [
+    subject,
+    "",
+    ...input.lines.map((line) => `${line.title} x ${line.quantity} — ${formatMoney(line.priceCents * line.quantity, input.currency)}`),
+    `Subtotal ${formatMoney(input.subtotalCents, input.currency)}`,
+    `Shipping ${formatMoney(input.shippingCents, input.currency)}`,
+    `Total ${formatMoney(input.totalCents, input.currency)}`,
+    input.orderUrl,
+  ].join("\n");
+  return { subject, html, text };
+}
+
+export function renderShippingUpdate(input: OrderEmail & { trackingNumber: string; trackingUrl?: string; carrier?: string }): RenderedEmail {
+  const subject = `Order ${input.orderNumber} has shipped`;
+  const tracking = input.trackingUrl
+    ? `<p style="font-size:16px;"><a href="${escapeHtml(input.trackingUrl)}">Track ${escapeHtml(input.trackingNumber)}</a></p>`
+    : `<p style="font-size:16px;">Tracking number: ${escapeHtml(input.trackingNumber)}</p>`;
+  const html = layout({
+    title: subject,
+    preheader: `Tracking ${input.trackingNumber}`,
+    body: `
+      <h1 style="font-size:24px;line-height:1.3;margin:0 0 12px;">Order ${input.orderNumber} has shipped</h1>
+      <p style="font-size:16px;line-height:1.5;">${input.carrier ? `${escapeHtml(input.carrier)} is carrying this parcel. ` : ""}Your tracking number is <strong>${escapeHtml(input.trackingNumber)}</strong>.</p>
+      ${tracking}
+      <p style="margin:24px 0;"><a href="${escapeHtml(input.orderUrl)}" style="background:#1c1915;color:#f4efe6;padding:12px 18px;text-decoration:none;display:inline-block;font-size:16px;">View your order</a></p>
+    `,
+  });
+  const text = `${subject}\n\nTracking: ${input.trackingNumber}\n${input.trackingUrl || input.orderUrl}`;
+  return { subject, html, text };
+}
+
+function layout(input: { title: string; preheader: string; body: string }): string {
+  return `<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <title>${escapeHtml(input.title)}</title>
+  </head>
+  <body style="margin:0;background:#f4efe6;color:#1c1915;">
+    <div lang="en" dir="ltr" style="display:none;max-height:0;overflow:hidden;">${escapeHtml(input.preheader)}</div>
+    <div lang="en" dir="ltr" style="max-width:560px;margin:0 auto;padding:24px;font-family:Georgia, 'Times New Roman', serif;">
+      ${input.body}
+    </div>
+  </body>
+</html>`;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}

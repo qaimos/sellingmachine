@@ -1,0 +1,65 @@
+"use server";
+
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { db } from "../db";
+import { requestOrigin } from "../host";
+import { startCheckout } from "../orders/checkout";
+import { parseCart, type Cart } from "../store/cart";
+import { getCurrentStore } from "../store/current";
+
+const CART = "sm_cart";
+
+export async function readCart(): Promise<Cart> {
+  const jar = await cookies();
+  return parseCart(jar.get(CART)?.value);
+}
+
+async function writeCart(cart: Cart) {
+  const jar = await cookies();
+  jar.set(CART, JSON.stringify(cart), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30 });
+}
+
+export async function addToCart(formData: FormData) {
+  const variantId = String(formData.get("variantId") || "");
+  const store = await getCurrentStore();
+  if (!store || !variantId) redirect("/cart");
+  const variant = await db().variant.findFirst({ where: { id: variantId, product: { storeId: store.id, status: "active" } } });
+  if (!variant) redirect("/cart");
+  const cart = await readCart();
+  const existing = cart.items.find((item) => item.variantId === variantId);
+  if (existing) existing.quantity = Math.min(10, existing.quantity + 1);
+  else cart.items.push({ variantId, quantity: 1 });
+  await writeCart(cart);
+  await db().analyticsEvent.create({ data: { storeId: store.id, type: "add_to_cart", path: "/cart", productId: variant.productId } });
+  await db().productMetric.upsert({
+    where: { productId: variant.productId },
+    update: { addToCarts: { increment: 1 } },
+    create: { productId: variant.productId, addToCarts: 1 },
+  });
+  redirect("/cart");
+}
+
+export async function updateCart(formData: FormData) {
+  const variantId = String(formData.get("variantId") || "");
+  const quantity = Number(formData.get("quantity"));
+  const cart = await readCart();
+  cart.items = cart.items
+    .map((item) => (item.variantId === variantId ? { ...item, quantity } : item))
+    .filter((item) => item.quantity > 0);
+  await writeCart(cart);
+  redirect("/cart");
+}
+
+export async function checkout(formData: FormData) {
+  const store = await getCurrentStore();
+  if (!store) redirect("/setup");
+  const email = String(formData.get("email") || "").trim();
+  const cart = await readCart();
+  const headerList = await headers();
+  const result = await startCheckout({ storeId: store.id, email: email || undefined, items: cart.items, origin: requestOrigin(headerList) });
+  if ("error" in result) redirect(`/cart?error=${encodeURIComponent(result.error)}`);
+  const jar = await cookies();
+  jar.delete(CART);
+  redirect(result.url);
+}

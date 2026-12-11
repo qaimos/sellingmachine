@@ -1,0 +1,14 @@
+node_modules
+.next
+dist
+coverage
+.vercel
+.env
+.env.local
+.env.*.local
+*.log
+.seed-api-key
+prisma/*.db
+.DS_Store
+tsconfig.tsbuildinfo
+packages/*/dist

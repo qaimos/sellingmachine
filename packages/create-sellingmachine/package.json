@@ -1,0 +1,27 @@
+{
+  "name": "create-sellingmachine",
+  "version": "0.1.0",
+  "description": "Scaffold a SellingMachine store.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "create-sellingmachine": "./dist/cli.js"
+  },
+  "files": ["dist", "README.md"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --test src/scaffold.test.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qaimos/sellingmachine.git",
+    "directory": "packages/create-sellingmachine"
+  }
+}

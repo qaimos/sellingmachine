@@ -1,0 +1,27 @@
+{
+  "name": "sellingmachine-mcp",
+  "version": "0.1.0",
+  "description": "stdio MCP bridge for a SellingMachine store.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "sellingmachine-mcp": "./dist/index.js"
+  },
+  "files": ["dist", "README.md"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --test src/bridge.test.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qaimos/sellingmachine.git",
+    "directory": "packages/sellingmachine-mcp"
+  }
+}

@@ -1,0 +1,244 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id                         String   @id @default(cuid())
+  slug                       String   @unique
+  name                       String
+  tagline                    String
+  domain                     String   @unique
+  aliases                    String   @default("")
+  currency                   String   @default("USD")
+  shippingFlatCents          Int
+  freeShippingThresholdCents Int?
+  shipToCountries            String
+  policyShipping             String   @db.Text
+  policyReturns              String   @db.Text
+  policyPrivacy              String   @db.Text
+  policyTerms                String   @db.Text
+  themeBackground            String   @default("#f4efe6")
+  themeInk                   String   @default("#1c1915")
+  themeAccent                String   @default("#e24a1b")
+  analyticsTagId             String?
+  supportEmail               String?
+  paymentFeeBps              Int      @default(290)
+  paymentFixedFeeCents       Int      @default(30)
+  minProfitCents             Int      @default(500)
+  neverPriceBelowCost        Boolean  @default(true)
+  requireApprovalForPrice    Boolean  @default(true)
+  requireApprovalForAdSpend  Boolean  @default(true)
+  blockAutomaticDiscounts    Boolean  @default(true)
+  autoHideOutOfStock         Boolean  @default(true)
+  retireAfterViews           Int      @default(200)
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  products    Product[]
+  collections Collection[]
+  orders      Order[]
+  apiKeys     ApiKey[]
+  suggestions Suggestion[]
+  events      AnalyticsEvent[]
+  candidates  SupplierCandidate[]
+}
+
+model Collection {
+  id          String              @id @default(cuid())
+  storeId     String
+  store       Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  slug        String
+  title       String
+  description String              @db.Text
+  products    CollectionProduct[]
+
+  @@unique([storeId, slug])
+}
+
+model Product {
+  id                    String              @id @default(cuid())
+  storeId               String
+  store                 Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  slug                  String
+  title                 String
+  description           String              @db.Text
+  seoTitle              String
+  seoDescription        String
+  brand                 String
+  gtin                  String?
+  mpn                   String?
+  condition             String              @default("new")
+  status                String              @default("active")
+  supplierConnector     String?
+  supplierProductId     String?
+  warehouse             String?
+  shippingEstimateCents Int                 @default(0)
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  images                ProductImage[]
+  variants              Variant[]
+  collections           CollectionProduct[]
+  metric                ProductMetric?
+  suggestions           Suggestion[]
+
+  @@unique([storeId, slug])
+  @@index([storeId, status])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  position  Int     @default(0)
+}
+
+model Variant {
+  id          String  @id @default(cuid())
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku         String
+  title       String
+  optionsJson String  @default("{}")
+  priceCents  Int
+  costCents   Int
+  stock       Int
+  weightGrams Int     @default(0)
+  supplierVid String?
+  imageUrl    String?
+  barcode     String?
+
+  @@unique([productId, sku])
+  @@index([supplierVid])
+}
+
+model CollectionProduct {
+  collectionId String
+  productId    String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, productId])
+}
+
+model ProductMetric {
+  productId  String  @id
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  views      Int     @default(0)
+  addToCarts Int     @default(0)
+  checkouts  Int     @default(0)
+  sales      Int     @default(0)
+}
+
+model Order {
+  id                  String      @id @default(cuid())
+  storeId             String
+  store               Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  number              Int
+  email               String
+  status              String
+  stripeSessionId     String?     @unique
+  currency            String
+  subtotalCents       Int
+  shippingCents       Int
+  totalCents          Int
+  supplierCostCents   Int         @default(0)
+  profitCents         Int?
+  shippingAddressJson String      @default("{}")
+  supplierConnector   String?
+  supplierOrderId     String?
+  supplierError       String?
+  emailError          String?
+  trackingNumber      String?
+  trackingUrl         String?
+  carrier             String?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  items               OrderItem[]
+
+  @@unique([storeId, number])
+  @@index([storeId, status])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId   String?
+  sku         String
+  title       String
+  quantity    Int
+  priceCents  Int
+  costCents   Int
+  supplierVid String?
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  storeId    String
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name       String
+  prefix     String
+  hash       String    @unique
+  scope      String
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+}
+
+model Suggestion {
+  id          String    @id @default(cuid())
+  storeId     String
+  store       Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  type        String
+  status      String    @default("pending")
+  title       String
+  reason      String    @db.Text
+  payloadJson String    @db.Text
+  dedupeKey   String?
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  @@unique([storeId, dedupeKey])
+  @@index([storeId, status])
+}
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  type        String
+  path        String
+  productId   String?
+  referrer    String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  createdAt   DateTime @default(now())
+
+  @@index([storeId, createdAt])
+  @@index([storeId, type])
+}
+
+model SupplierCandidate {
+  id                  String   @id @default(cuid())
+  storeId             String
+  store               Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  connector           String
+  externalId          String
+  title               String
+  costCents           Int
+  shippingCents       Int
+  suggestedPriceCents Int
+  status              String   @default("new")
+  createdAt           DateTime @default(now())
+
+  @@unique([storeId, connector, externalId])
+}

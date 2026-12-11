@@ -4,11 +4,25 @@
 
 Connect your AI. Tell it the niche. Wake up to a store with products, SEO, and a Google Shopping feed. Zero monthly fees.
 
+## Why SellingMachine vs everything else
+
+"Free" store builders still send a monthly bill. Open-source frameworks still leave the shop, the feed, and the supplier to you. SellingMachine is MIT open source and **$0/month**. You pay your domain, Stripe's per-sale fee, and hosting if you outgrow Vercel's free tier.
+
+| | Monthly bill | MCP, storefront, dropshipping |
+| --- | --- | --- |
+| **SellingMachine** | **$0/month.** MIT open source. Domain, Stripe's per-sale fee, and hosting only if you outgrow Vercel's free tier. | 15 read/write owner MCP tools, self-hosted, with a storefront in the repo. CJ dropshipping, a Google Shopping feed, and a daily profit loop. |
+| **"Free" AI dropshipping builders** (AutoDS, BuildYourStore, Storebuild.ai / Zendrop) | Not free. AutoDS from $19.90/mo + $9.90/mo auto-ordering. They still lock you into Shopify at $39/mo, plus supplier fees: about $59 to $88/mo total. | A Shopify app stack. |
+| **Medusa** | Open-source framework for dev teams. Medusa MCP is read-only and Cloud-only ($29 to $299/mo). | No built-in storefront or dropshipping. |
+| **Clyro** | Closed source. $29/mo + 0.6% per sale. | AI store builder over MCP. No CJ dropshipping, Google Shopping feed, or daily profit loop. |
+| **Your Next Store** | Open-source Next.js + Stripe frontend. Managed backend starts at $30/mo. | No owner MCP or dropshipping. |
+
+**Two-sided AI, with guardrails.** Your AI runs the store via MCP (`configure_store`, `import_cj_product`, `generate_seo_copy`, `launch_checklist`, and the other owner tools). AI shopping agents discover and buy via `/llms.txt`, `/api/catalog`, and `/api/checkout-link`. The daily profit loop hides out-of-stock products from the shop and the feed. It will not change a price or an ad budget without approval, and it will not create a discount.
+
 ## Old dropshipping vs Dropshipping 2.0
 
 | | Old dropshipping | Dropshipping 2.0 |
 | --- | --- | --- |
-| The bill | Shopify from $39/month, then apps that often add up to about $100/month for SEO, feeds, and suppliers | $0 from SellingMachine. You pay your domain, Stripe's per-sale fee, and hosting if you outgrow Vercel's free tier |
+| The bill | Shopify at $39/mo, then supplier apps. AutoDS-style stacks land at about $59 to $88/mo. | $0 from SellingMachine. You pay your domain, Stripe's per-sale fee, and hosting if you outgrow Vercel's free tier |
 | Finding products | You hunt listings by hand, nights and weekends | Your AI hunts supplier candidates that clear your profit floor. You approve before anything goes live |
 | SEO | A thin theme and a prayer | Free SEO in the box: meta, sitemap, robots, JSON-LD, AI copy, and a Google Shopping feed |
 | The hope | Launch, refresh the dashboard, pray for a sale | The daily loop watches views, carts, and sales, and proposes the next move. You still approve prices and spend |
@@ -69,15 +83,6 @@ Cursor, Claude, or ChatGPT with a remote MCP URL (Streamable HTTP):
 **Plug-in dropshipping.** CJ Dropshipping API 2.0 is built in: import by product id, sync stock and cost, push a paid order, pull tracking into the order and a Resend email. The default does not spend your CJ balance. The same interface is how AutoDS, Zendrop, and Printful get added later. An example connector ships in the repo so you can try the shape with no API key.
 
 **A daily loop with guardrails.** The cron watches views, carts, checkouts, and sales. Profit on a sale is `(price + customer shipping) × (1 − payment fee) − fixed fee − supplier landed cost`. It can propose a supplier candidate, a copy test, or retiring a product that never sells. It will not sell below cost plus your minimum profit, will not change a price or an ad budget without approval, will not create a discount, and it hides out-of-stock items from the shop and the feed.
-
-## SellingMachine vs Shopify
-
-| | SellingMachine | Shopify |
-| --- | --- | --- |
-| Monthly plan | $0. Vercel's free tier is enough to start. | A monthly plan. |
-| SEO, feeds, dropshipping | In the repo. No app fees. | Usually paid apps. |
-| AI / MCP control | 15 owner tools plus a public catalog and checkout link for shopping agents. | Not a built-in MCP store. |
-| Code ownership | MIT. Your repo, your database. | Hosted. You rent the shop. |
 
 ## Run it locally
 

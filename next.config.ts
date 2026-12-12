@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { legacyShopifyRedirects } from "./src/lib/legacy-redirects";
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -16,6 +18,9 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return legacyShopifyRedirects;
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "cf.cjdropshipping.com" },

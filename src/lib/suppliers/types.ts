@@ -48,6 +48,8 @@ export type SupplierOrder = {
   address: SupplierAddress;
   items: SupplierOrderItem[];
   remark?: string;
+  /** CJ warehouse country the items ship from. Defaults to CN. */
+  fromCountryCode?: string;
 };
 
 export type StockUpdate = {

@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { Beacon } from "@/components/beacon";
+import { BuyBox } from "@/components/buy-box";
 import { Chrome } from "@/components/chrome";
-import { addToCart } from "@/lib/storefront/actions";
+import { Gallery } from "@/components/gallery";
+import { ProductCard } from "@/components/product-card";
+import { brandFor, descriptionBlocks } from "@/lib/brand";
+import { requestOrigin } from "@/lib/host";
 import { formatMoney } from "@/lib/money";
-import { customerShippingCents } from "@/lib/profit";
 import { conversionConfigSchema } from "@/lib/modules/conversion/config";
 import { conversionIsActive, productConversionCopy, type PricingFees } from "@/lib/modules/conversion/pricing";
 import { getModuleSnapshot } from "@/lib/modules/state";
-import { getCurrentStore, visibleProduct } from "@/lib/store/current";
-import { headers } from "next/headers";
-import { requestOrigin } from "@/lib/host";
+import { addToCart } from "@/lib/storefront/actions";
+import { getCurrentStore, visibleProduct, visibleProducts } from "@/lib/store/current";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -25,7 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: product.seoTitle,
       description: product.seoDescription,
       type: "website",
+      siteName: store.name,
+      images: product.images[0] ? [{ url: product.images[0].url, alt: product.images[0].alt }] : undefined,
     },
+    twitter: { card: "summary_large_image", title: product.seoTitle, description: product.seoDescription },
   };
 }
 
@@ -33,11 +40,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const store = await getCurrentStore();
   if (!store) notFound();
-  const [product, conversion] = await Promise.all([
-    visibleProduct(store.id, slug),
-    getModuleSnapshot(store.id, "conversion").catch(() => null),
-  ]);
+  const product = await visibleProduct(store.id, slug);
   if (!product) notFound();
+  const brand = brandFor(store);
+  const conversion = await getModuleSnapshot(store.id, "conversion").catch(() => null);
   const fees: PricingFees = {
     paymentFeeBps: store.paymentFeeBps,
     paymentFixedFeeCents: store.paymentFixedFeeCents,
@@ -59,68 +65,117 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     fees,
   });
   const origin = requestOrigin(await headers());
-  const offers = product.variants
-    .filter((variant) => (store.autoHideOutOfStock ? variant.stock > 0 : true))
-    .map((variant) => ({
-      "@type": "Offer",
-      sku: variant.sku,
-      priceCurrency: store.currency,
-      price: (variant.priceCents / 100).toFixed(2),
-      availability: variant.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url: `${origin}/products/${product.slug}`,
-    }));
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.title,
-    description: product.seoDescription,
-    image: product.images.map((image) => new URL(image.url, origin).toString()),
-    brand: { "@type": "Brand", name: product.brand },
-    offers,
-  };
+  const live = product.variants.filter((variant) => (store.autoHideOutOfStock ? variant.stock > 0 : true));
+  const siblings = (await visibleProducts(store.id))
+    .filter((other) => other.id !== product.id && other.collections.some((link) => product.collections.some((own) => own.collectionId === link.collectionId)))
+    .slice(0, 4);
+  const collection = product.collections[0]?.collection;
+  const url = `${origin}/products/${product.slug}`;
+  const offers = live.map((variant) => ({
+    "@type": "Offer",
+    sku: variant.sku,
+    name: variant.title,
+    priceCurrency: store.currency,
+    price: (variant.priceCents / 100).toFixed(2),
+    itemCondition: "https://schema.org/NewCondition",
+    availability: variant.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    url,
+    seller: { "@type": "Organization", name: store.name },
+    shippingDetails: {
+      "@type": "OfferShippingDetails",
+      shippingRate: { "@type": "MonetaryAmount", value: ((variant.priceCents >= (store.freeShippingThresholdCents ?? Infinity) ? 0 : store.shippingFlatCents) / 100).toFixed(2), currency: store.currency },
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" },
+    },
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "US",
+      returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+    },
+  }));
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.title,
+      description: product.seoDescription,
+      sku: live[0]?.sku,
+      image: product.images.map((image) => new URL(image.url, origin).toString()),
+      brand: { "@type": "Brand", name: product.brand },
+      offers,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: origin },
+        ...(collection ? [{ "@type": "ListItem", position: 2, name: collection.title, item: `${origin}/collections/${collection.slug}` }] : []),
+        { "@type": "ListItem", position: collection ? 3 : 2, name: product.title, item: url },
+      ],
+    },
+  ];
+  const blocks = descriptionBlocks(product.description);
   return (
     <Chrome store={store}>
       <Beacon path={`/products/${product.slug}`} productId={product.id} />
-      <article className="wrap product">
-        <img src={product.images[0]?.url || "/products/mug.png"} alt={product.images[0]?.alt || product.title} width={900} height={900} />
-        <div>
-          <p className="kicker">{product.brand}</p>
-          <h1>{product.title}</h1>
-          <p>{product.description}</p>
-          <form action={addToCart}>
-            {product.variants.filter((variant) => variant.stock > 0).map((variant, index) => {
-              const shipping = customerShippingCents(variant.priceCents, store.shippingFlatCents, store.freeShippingThresholdCents);
-              return (
-                <label className="option" key={variant.id}>
-                  <span>
-                    <input type="radio" name="variantId" value={variant.id} defaultChecked={index === 0} /> {variant.title}
-                    <span className="kicker"> · {variant.stock} in stock · shipping {formatMoney(shipping, store.currency)}</span>
-                  </span>
-                  <span className="price">{formatMoney(variant.priceCents, store.currency)}</span>
-                </label>
-              );
-            })}
-            <button className="btn" type="submit">Add to cart</button>
-          </form>
-          {conversionOffers.breaks.length ? (
-            <ul>
-              {conversionOffers.breaks.map((offer) => (
-                <li key={`${offer.variantId}-${offer.minQuantity}`}>
-                  {offer.variantTitle}: buy {offer.minQuantity}, save {offer.percentOff}% ({formatMoney(offer.unitPriceCents, store.currency)} each)
-                </li>
+      <div className="wrap">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <Link href="/">Home</Link> / {collection ? <><Link href={`/collections/${collection.slug}`}>{collection.title}</Link> / </> : null}<span>{product.title}</span>
+        </nav>
+        <article className="product">
+          <Gallery images={product.images.map((image) => ({ url: image.url, alt: image.alt }))} title={product.title} />
+          <div className="product-info">
+            <p className="kicker">{product.brand}</p>
+            <h1>{product.title}</h1>
+            <BuyBox
+              variants={live.map((variant) => ({ id: variant.id, title: variant.title, priceCents: variant.priceCents, stock: variant.stock, imageUrl: variant.imageUrl }))}
+              currency={store.currency}
+              action={addToCart}
+              shippingFlatCents={store.shippingFlatCents}
+              freeThresholdCents={store.freeShippingThresholdCents}
+            />
+            {conversionOffers.breaks.length ? (
+              <ul>
+                {conversionOffers.breaks.map((offer) => (
+                  <li key={offer.variantId + "-" + offer.minQuantity}>
+                    {offer.variantTitle}: buy {offer.minQuantity}, save {offer.percentOff}% ({formatMoney(offer.unitPriceCents, store.currency)} each)
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {conversionOffers.bundles.length ? (
+              <ul>
+                {conversionOffers.bundles.map((offer) => (
+                  <li key={offer.id}>{offer.title}: save {offer.percentOff}% when every item in the bundle is in the cart.</li>
+                ))}
+              </ul>
+            ) : null}
+            <ul className="assure">
+              {brand.trust.map((item) => (
+                <li key={item.title}><strong>{item.title}.</strong> {item.text}</li>
               ))}
             </ul>
-          ) : null}
-          {conversionOffers.bundles.length ? (
-            <ul>
-              {conversionOffers.bundles.map((offer) => (
-                <li key={offer.id}>{offer.title}: save {offer.percentOff}% when every item in the bundle is in the cart.</li>
+            <div className="desc">
+              <h2>Details</h2>
+              {blocks.map((block, index) =>
+                block.type === "p" ? <p key={index}>{block.text}</p> : (
+                  <ul key={index}>{block.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                ),
+              )}
+            </div>
+          </div>
+        </article>
+        {siblings.length ? (
+          <section className="section" aria-labelledby="more">
+            <h2 id="more">More from {collection?.title ?? store.name}</h2>
+            <div className="grid">
+              {siblings.map((other) => (
+                <ProductCard key={other.id} product={other} currency={store.currency} freeThresholdCents={store.freeShippingThresholdCents} />
               ))}
-            </ul>
-          ) : null}
-        </div>
-      </article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+            </div>
+          </section>
+        ) : null}
+      </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </Chrome>
   );
 }

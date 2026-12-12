@@ -94,3 +94,47 @@ function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+
+function escapeHtmlLocal(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+export type AbandonedEmail = {
+  storeName: string;
+  currency: string;
+  lines: EmailLine[];
+  storeUrl: string;
+  supportEmail?: string;
+};
+
+/** Calm reminder for a checkout that expired unpaid. No discounts, no urgency, no countdowns. */
+export function renderAbandonedCheckout(input: AbandonedEmail): RenderedEmail {
+  const subject = `Your ${input.storeName} checkout wasn't completed`;
+  const rows = input.lines
+    .map(
+      (line) =>
+        `<tr><td style="padding:8px 0;font-size:16px;">${escapeHtmlLocal(line.title)} × ${line.quantity}</td><td style="padding:8px 0;font-size:16px;text-align:right;">${formatMoney(line.priceCents * line.quantity, input.currency)}</td></tr>`,
+    )
+    .join("");
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f7f4ee;font-family:Arial,Helvetica,sans-serif;color:#1f2a2e;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px;">
+    <p style="font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px;">${escapeHtmlLocal(input.storeName)}</p>
+    <h1 style="font-size:22px;line-height:1.3;margin:0 0 12px;">You left some items at checkout</h1>
+    <p style="font-size:16px;line-height:1.5;margin:0 0 16px;">Your checkout at ${escapeHtmlLocal(input.storeName)} ended before payment, so nothing was charged. If you still want these items, you can finish whenever it suits you.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tbody>${rows}</tbody></table>
+    <p style="margin:24px 0;"><a href="${escapeHtmlLocal(input.storeUrl)}" style="background:#1f2a2e;color:#ffffff;padding:12px 20px;border-radius:999px;text-decoration:none;display:inline-block;font-size:16px;">Return to ${escapeHtmlLocal(input.storeName)}</a></p>
+    <p style="font-size:14px;line-height:1.5;color:#5d6669;">If you decided not to order, you can ignore this email. We won't send another reminder for this checkout.${input.supportEmail ? ` Questions? Reply or write to ${escapeHtmlLocal(input.supportEmail)}.` : ""}</p>
+  </div>
+</body></html>`;
+  const text = [
+    subject,
+    "",
+    `Your checkout at ${input.storeName} ended before payment, so nothing was charged. If you still want these items:`,
+    ...input.lines.map((line) => `- ${line.title} x ${line.quantity}`),
+    "",
+    input.storeUrl,
+    "",
+    "If you decided not to order, you can ignore this email.",
+  ].join("\n");
+  return { subject, html, text };
+}

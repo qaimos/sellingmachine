@@ -1,6 +1,8 @@
 import type Stripe from "stripe";
 import { failPaidSession, fulfillPaidSession, sessionFromStripe, type FulfillmentDeps } from "./fulfill";
 
+import { handleExpiredCheckout, type ExpiredSession } from "../orders/abandoned";
+
 export async function handleStripeWebhook(input: {
   rawBody: string;
   signature: string | null;
@@ -23,6 +25,10 @@ export async function handleStripeWebhook(input: {
   }
   if (event.type === "checkout.session.async_payment_failed") {
     const result = await failPaidSession(sessionFromStripe(event.data.object as Stripe.Checkout.Session), input.deps);
+    return { status: 200, body: JSON.stringify(result) };
+  }
+  if (event.type === "checkout.session.expired") {
+    const result = await handleExpiredCheckout(event.data.object as ExpiredSession);
     return { status: 200, body: JSON.stringify(result) };
   }
   return { status: 200, body: JSON.stringify({ outcome: "ignored", reason: event.type }) };

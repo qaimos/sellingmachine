@@ -3,11 +3,12 @@ import { Fraunces, Outfit, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
 import { ConsentBanner } from "@/components/consent-banner";
 import { analyticsPresentation } from "@/lib/modules/analytics/present";
+import { brandFor } from "@/lib/brand";
 import { getCurrentStore } from "@/lib/store/current";
 import "./globals.css";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--font-display", axes: ["SOFT", "WONK", "opsz"] });
-const body = Outfit({ subsets: ["latin"], variable: "--font-body" });
+const body = Outfit({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = store?.name ?? "SellingMachine";
   return {
     title: { default: title, template: `%s · ${title}` },
-    description: store?.tagline ?? "Self-hosted storefront.",
+    description: store?.tagline ?? "Online store.",
     metadataBase: store ? new URL(`https://${store.domain}`) : undefined,
   };
 }
@@ -25,10 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const store = await getCurrentStore();
   const analytics = store ? await analyticsPresentation(store) : { mode: "off" as const };
+  const brand = brandFor(store);
   return (
     <html lang="en">
       <body
-        className={`${display.variable} ${body.variable} ${mono.variable}`}
+        className={`${display.variable} ${body.variable} ${mono.variable} brand-${brand.key}`}
         style={{
           ["--paper" as string]: store?.themeBackground,
           ["--ink" as string]: store?.themeInk,

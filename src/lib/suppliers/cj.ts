@@ -132,18 +132,18 @@ export function createCjClient(options: CjClientOptions) {
     return limited(() => request<T>(path, init, token));
   }
 
-  async function freight(vid: string, country: string): Promise<{ cents: number; logisticName?: string }> {
+  async function freight(vid: string, country: string, startCountry = fromCountryCode): Promise<{ cents: number; logisticName?: string }> {
     const quotes = await authed<FreightQuote[]>("/logistic/freightCalculate", {
       method: "POST",
       body: JSON.stringify({
-        startCountryCode: fromCountryCode,
+        startCountryCode: startCountry,
         endCountryCode: country,
         products: [{ vid, quantity: 1 }],
       }),
     });
     const priced = (quotes ?? [])
       .map((quote) => ({ ...quote, cents: dollarsToCents(quote.logisticPrice) }))
-      .filter((quote) => quote.cents > 0)
+      .filter((quote) => quote.cents >= 0)
       .sort((a, b) => a.cents - b.cents);
     return { cents: priced[0]?.cents ?? 0, logisticName: priced[0]?.logisticName };
   }
@@ -216,7 +216,8 @@ export function createCjClient(options: CjClientOptions) {
     },
     async pushOrder(order: SupplierOrder): Promise<{ supplierOrderId: string; logisticName?: string }> {
       const firstVid = order.items.find((item) => item.supplierVid)?.supplierVid;
-      const quote = firstVid ? await freight(firstVid, order.address.countryCode || "US") : { cents: 0 };
+      const fromCountry = order.fromCountryCode || fromCountryCode;
+      const quote = firstVid ? await freight(firstVid, order.address.countryCode || "US", fromCountry) : { cents: 0 };
       const logisticName = quote.logisticName || options.defaultLogistic || "CJPacket Ordinary";
       const data = await authed<{ orderId?: string; orderNumber?: string }>("/shopping/order/createOrderV2", {
         method: "POST",
@@ -235,7 +236,7 @@ export function createCjClient(options: CjClientOptions) {
           remark: order.remark || "",
           payType: options.payType ?? 3,
           logisticName,
-          fromCountryCode,
+          fromCountryCode: fromCountry,
           platform: "api",
           products: order.items.map((item) => ({
             vid: item.supplierVid,

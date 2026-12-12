@@ -10,9 +10,11 @@ const keys = {
   terms: "policyTerms",
 } as const;
 
+const titles = { shipping: "Shipping policy", returns: "Returns and refunds", privacy: "Privacy policy", terms: "Terms of service" } as const;
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  return { title: slug.slice(0, 1).toUpperCase() + slug.slice(1) };
+  return { title: titles[slug as keyof typeof titles] ?? "Policy", alternates: { canonical: `/policies/${slug}` } };
 }
 
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -23,9 +25,9 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
   const body = store[keys[slug as keyof typeof keys]];
   return (
     <Chrome store={store}>
-      <article className="wrap" style={{ padding: "28px 0 64px", maxWidth: 720 }}>
-        <h1>{slug[0]?.toUpperCase()}{slug.slice(1)}</h1>
-        <p>{body}</p>
+      <article className="wrap policy" style={{ padding: "28px 0 64px", maxWidth: 760 }}>
+        <h1>{titles[slug as keyof typeof titles]}</h1>
+        <div className="policy-body">{body.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}</div>
       </article>
     </Chrome>
   );

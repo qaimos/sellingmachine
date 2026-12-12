@@ -142,25 +142,49 @@ export async function pushOrder(orderId: string): Promise<void> {
   }
   try {
     const connector = getConnector(order.supplierConnector);
-    const result = await connector.pushOrder(
-      {
-        orderNumber: `SM-${order.number}`,
-        email: order.email,
-        address: {
-          name: address.name || order.email,
-          phone: address.phone || undefined,
-          line1: address.line1 || "",
-          line2: address.line2 || undefined,
-          city: address.city || "",
-          state: address.state || undefined,
-          postalCode: address.postalCode || undefined,
-          countryCode: address.country || shipTo(order.store)[0] || "US",
+    const variantIds = items.map((item) => item.variantId).filter((id): id is string => Boolean(id));
+    const variants = await db().variant.findMany({ where: { id: { in: variantIds } }, include: { product: true } });
+    const warehouseOf = (variantId: string | null) => {
+      const code = variants.find((variant) => variant.id === variantId)?.product.warehouse?.trim().toUpperCase();
+      return code === "US" ? "US" : "CN";
+    };
+    // One CJ order per warehouse: CJ quotes freight and ships from a single origin.
+    const groups = new Map<string, typeof items>();
+    for (const item of items) {
+      const key = warehouseOf(item.variantId);
+      groups.set(key, [...(groups.get(key) ?? []), item]);
+    }
+    const address_ = {
+      name: address.name || order.email,
+      phone: address.phone || undefined,
+      line1: address.line1 || "",
+      line2: address.line2 || undefined,
+      city: address.city || "",
+      state: address.state || undefined,
+      postalCode: address.postalCode || undefined,
+      countryCode: address.country || shipTo(order.store)[0] || "US",
+    };
+    const ids: string[] = [];
+    for (const [from, groupItems] of groups) {
+      const result = await connector.pushOrder(
+        {
+          orderNumber: groups.size > 1 ? `SM-${order.number}-${from}` : `SM-${order.number}`,
+          email: order.email,
+          address: address_,
+          fromCountryCode: from,
+          items: groupItems.map((item) => ({ supplierVid: item.supplierVid || undefined, sku: item.sku, quantity: item.quantity })),
         },
-        items: items.map((item) => ({ supplierVid: item.supplierVid || undefined, sku: item.sku, quantity: item.quantity })),
+        { env: process.env, shipToCountry: address.country || "US" },
+      );
+      ids.push(result.supplierOrderId);
+    }
+    await db().order.update({
+      where: { id: order.id },
+      data: {
+        supplierOrderId: ids[0],
+        supplierError: ids.length > 1 ? `Split into ${ids.length} CJ orders (one per warehouse): ${ids.join(", ")}` : null,
       },
-      { env: process.env, shipToCountry: address.country || "US" },
-    );
-    await db().order.update({ where: { id: order.id }, data: { supplierOrderId: result.supplierOrderId, supplierError: null } });
+    });
   } catch (error) {
     await db().order.update({
       where: { id: order.id },

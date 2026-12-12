@@ -12,3 +12,4 @@ prisma/*.db
 .DS_Store
 tsconfig.tsbuildinfo
 packages/*/dist
+.env*

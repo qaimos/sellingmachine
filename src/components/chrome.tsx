@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Store } from "@prisma/client";
 import { readCart } from "@/lib/storefront/actions";
 import { db } from "@/lib/db";
+import { brandFor } from "@/lib/brand";
+import { formatMoney } from "@/lib/money";
 
 export async function Chrome({
   store,
@@ -13,34 +15,63 @@ export async function Chrome({
   const collections = store ? await db().collection.findMany({ where: { storeId: store.id }, orderBy: { title: "asc" } }) : [];
   const cart = store ? await readCart() : { items: [] };
   const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+  const brand = brandFor(store);
+  const threshold = store?.freeShippingThresholdCents;
   return (
     <>
-      <a className="kicker" href="#content" style={{ position: "absolute", left: 12, top: -40 }}>
-        Skip to content
-      </a>
-      <header className="wrap mast">
-        <Link className="mark" href="/">
-          <i aria-hidden="true" />
-          <strong>{store?.name ?? "SellingMachine"}</strong>
-        </Link>
-        <nav className="nav" aria-label="Shop">
-          {collections.map((collection) => (
-            <Link key={collection.id} href={`/collections/${collection.slug}`}>
-              {collection.title}
+      <a className="skip" href="#content">Skip to content</a>
+      {store ? (
+        <div className="announce">
+          <p>
+            {threshold ? <>Free US shipping on orders of {formatMoney(threshold, store.currency)}+ </> : null}
+            <span aria-hidden="true">·</span> Tracked delivery <span aria-hidden="true">·</span> Secure checkout by Stripe
+          </p>
+        </div>
+      ) : null}
+      <header className="masthead">
+        <div className="wrap mast">
+          <Link className="mark" href="/" aria-label={`${store?.name ?? "Store"} home`}>
+            <i aria-hidden="true">{(store?.name ?? "S").slice(0, 1)}</i>
+            <strong>{store?.name ?? "SellingMachine"}</strong>
+          </Link>
+          <nav className="nav" aria-label="Shop">
+            {collections.map((collection) => (
+              <Link key={collection.id} href={`/collections/${collection.slug}`}>
+                {collection.title}
+              </Link>
+            ))}
+            <Link className="cart-link" href="/cart" aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}>
+              Cart <span className="badge">{count}</span>
             </Link>
-          ))}
-          <Link href="/cart">Cart ({count})</Link>
-        </nav>
+          </nav>
+        </div>
       </header>
       <main id="content">{children}</main>
-      <footer className="wrap site-footer">
-        <div>
-          <Link href="/policies/shipping">Shipping</Link>
-          <Link href="/policies/returns">Returns</Link>
-          <Link href="/policies/privacy">Privacy</Link>
-          <Link href="/policies/terms">Terms</Link>
+      <footer className="site-footer">
+        <div className="wrap footer-grid">
+          <div>
+            <p className="footer-name">{store?.name}</p>
+            <p className="muted small">{brand.eyebrow}. Ships to US addresses only.</p>
+            {brand.operator ? <p className="muted small">{brand.operator}</p> : null}
+            {store?.supportEmail ? <p className="small"><a href={`mailto:${store.supportEmail}`}>{store.supportEmail}</a></p> : null}
+          </div>
+          <div className="footer-links">
+            <p className="footer-head">Shop</p>
+            {collections.map((collection) => (
+              <Link key={collection.id} href={`/collections/${collection.slug}`}>{collection.title}</Link>
+            ))}
+          </div>
+          <div className="footer-links">
+            <p className="footer-head">Help</p>
+            <Link href="/policies/shipping">Shipping</Link>
+            <Link href="/policies/returns">Returns</Link>
+            <Link href="/policies/privacy">Privacy</Link>
+            <Link href="/policies/terms">Terms</Link>
+          </div>
         </div>
-        <p className="kicker">Powered by SellingMachine</p>
+        <div className="wrap footer-base">
+          <p className="muted small">© {new Date().getFullYear()} {store?.name}. Prices in {store?.currency ?? "USD"}. Payments processed by Stripe.</p>
+        </div>
       </footer>
     </>
   );

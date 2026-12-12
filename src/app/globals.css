@@ -90,11 +90,33 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line
 .admin .btn { background: #d8431a; color: #fffaf3; }
 .admin table { font-size: 0.92rem; }
 .admin .nav a { color: #f3ecdf; }
+.module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.copy-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 10px 0; }
+.consent {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  max-width: 880px;
+  margin: 0 auto;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  padding: 16px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.consent p { margin: 0; }
+.consent .btn.secondary { background: var(--card); }
 
 @media (max-width: 800px) {
   .hero, .product, .grid { grid-template-columns: 1fr; }
   .grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
-  .grid { grid-template-columns: 1fr; }
+  .grid, .module-grid { grid-template-columns: 1fr; }
 }

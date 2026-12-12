@@ -28,6 +28,7 @@ export type SupplierOrderItem = {
   supplierVid?: string;
   sku: string;
   quantity: number;
+  title?: string;
 };
 
 export type SupplierAddress = {

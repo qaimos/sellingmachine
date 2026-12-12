@@ -11,11 +11,11 @@ import { minimumPriceCents } from "../profit";
 import { decidePriceChange } from "../guardrails";
 import { templateCopy } from "../ai/generate";
 import { applySuggestion, rejectSuggestion } from "../suggestions/apply";
-import { pushMerchantProducts } from "../merchant/content";
+import { runStoreMerchantSync } from "../modules/google-merchant/run";
+import { emailOrder } from "../orders/commit";
 import { getAdminStore, shipTo } from "../store/current";
 import { headers } from "next/headers";
 import { requestOrigin } from "../host";
-import { visibleFeedItems, type FeedVariant } from "../feed/google";
 
 async function requireStore() {
   const store = await getAdminStore();
@@ -234,38 +234,33 @@ export async function resolveSuggestion(formData: FormData) {
 export async function pushFeed() {
   const store = await requireStore();
   const headerList = await headers();
-  const products = await db().product.findMany({ where: { storeId: store.id }, include: { variants: true, images: true } });
-  const items: FeedVariant[] = products.flatMap((product) =>
-    product.variants.map((variant) => ({
-      sku: variant.sku,
-      title: variant.title,
-      productTitle: product.title,
-      description: product.description,
-      slug: product.slug,
-      imageUrl: variant.imageUrl || product.images[0]?.url || "/products/mug.png",
-      priceCents: variant.priceCents,
-      stock: variant.stock,
-      brand: product.brand,
-      gtin: variant.barcode,
-      mpn: variant.sku,
-      condition: product.condition,
-      itemGroupId: product.id,
-      status: product.status,
-    })),
-  );
-  const result = await pushMerchantProducts({
-    store: {
-      name: store.name,
-      currency: store.currency,
-      shipTo: shipTo(store),
-      shippingFlatCents: store.shippingFlatCents,
-      freeShippingThresholdCents: store.freeShippingThresholdCents,
-    },
-    items: visibleFeedItems(items, store.autoHideOutOfStock),
-    origin: requestOrigin(headerList),
-  });
-  const message = result.ok ? `Pushed ${result.pushed}. ${result.errors.join(" ")}` : result.reason;
+  const result = await runStoreMerchantSync(store.id, requestOrigin(headerList));
+  const message = result.ok ? `Pushed ${result.pushedCount}. ${result.errors.join(" ")}` : result.reason || "Sync failed.";
   redirect(`/admin/settings?message=${encodeURIComponent(message)}`);
+}
+
+export async function saveTracking(formData: FormData) {
+  const store = await requireStore();
+  const id = String(formData.get("id") || "");
+  const order = await db().order.findFirst({ where: { id, storeId: store.id } });
+  if (!order) redirect("/admin/orders");
+  const trackingNumber = String(formData.get("trackingNumber") || "").trim();
+  const trackingUrl = String(formData.get("trackingUrl") || "").trim();
+  const carrier = String(formData.get("carrier") || "").trim();
+  await db().order.update({
+    where: { id },
+    data: {
+      trackingNumber: trackingNumber || null,
+      trackingUrl: trackingUrl || null,
+      carrier: carrier || null,
+      ...(trackingNumber ? { status: "fulfilled" } : {}),
+    },
+  });
+  if (trackingNumber) {
+    const headerList = await headers();
+    await emailOrder(id, requestOrigin(headerList), "shipping");
+  }
+  redirect(`/admin/orders/${id}?saved=1`);
 }
 
 function clamp(value: number, min: number, max: number, fallback: number) {

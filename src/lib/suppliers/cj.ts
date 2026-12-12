@@ -41,6 +41,8 @@ export type CjClientOptions = {
   delayMs?: number;
   payType?: number;
   defaultLogistic?: string;
+  /** CJ warehouse country used as the freight and order origin. Defaults to CN. */
+  fromCountryCode?: string;
   now?: () => number;
 };
 
@@ -77,6 +79,7 @@ type FreightQuote = { logisticName?: string; logisticPrice?: number | string };
  */
 export function createCjClient(options: CjClientOptions) {
   const baseUrl = (options.baseUrl ?? DEFAULT_BASE).replace(/\/$/, "");
+  const fromCountryCode = (options.fromCountryCode || "CN").toUpperCase();
   const fetchImpl = options.fetchImpl ?? fetch;
   const delayMs = options.delayMs ?? 1100;
   let lastCall = 0;
@@ -133,7 +136,7 @@ export function createCjClient(options: CjClientOptions) {
     const quotes = await authed<FreightQuote[]>("/logistic/freightCalculate", {
       method: "POST",
       body: JSON.stringify({
-        startCountryCode: "CN",
+        startCountryCode: fromCountryCode,
         endCountryCode: country,
         products: [{ vid, quantity: 1 }],
       }),
@@ -232,7 +235,7 @@ export function createCjClient(options: CjClientOptions) {
           remark: order.remark || "",
           payType: options.payType ?? 3,
           logisticName,
-          fromCountryCode: "CN",
+          fromCountryCode,
           platform: "api",
           products: order.items.map((item) => ({
             vid: item.supplierVid,

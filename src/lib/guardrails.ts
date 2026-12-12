@@ -31,8 +31,9 @@ export function decideSpendChange(input: {
 }
 
 /**
- * v1 has no discount engine. While the guardrail is on, discount attempts are rejected.
- * Turning it off still does not create a discount; there is nothing to create.
+ * MCP requests that ask for a discount are rejected while the guardrail is on.
+ * Turning the guardrail off still does not create one from this tool.
+ * Store owners enable quantity breaks, bundles, and upsells in the conversion module.
  */
 export function decideDiscount(input: { blockAutomaticDiscounts: boolean }): "reject" | "not_available" {
   if (input.blockAutomaticDiscounts) return "reject";

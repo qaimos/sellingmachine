@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Fraunces, Outfit, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
+import { ConsentBanner } from "@/components/consent-banner";
+import { analyticsPresentation } from "@/lib/modules/analytics/present";
 import { getCurrentStore } from "@/lib/store/current";
 import "./globals.css";
 
@@ -22,8 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const store = await getCurrentStore();
-  const rawTag = store?.analyticsTagId || process.env.ANALYTICS_TAG_ID || "";
-  const tag = /^[A-Za-z0-9_-]+$/.test(rawTag) ? rawTag : "";
+  const analytics = store ? await analyticsPresentation(store) : { mode: "off" as const };
   return (
     <html lang="en">
       <body
@@ -35,13 +36,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         }}
       >
         {children}
-        {tag ? (
+        {analytics.mode === "legacy" ? (
           <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${tag}`} strategy="afterInteractive" />
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${analytics.tag}`} strategy="afterInteractive" />
             <Script id="gtag" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${tag}');`}
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${analytics.tag}');`}
             </Script>
           </>
+        ) : null}
+        {analytics.mode === "consent" ? (
+          <ConsentBanner
+            ga4={analytics.ga4}
+            meta={analytics.meta}
+            tiktok={analytics.tiktok}
+            privacyHref={analytics.privacyHref}
+            message={analytics.message}
+            requireConsentForAnalytics={analytics.requireConsentForAnalytics}
+          />
         ) : null}
       </body>
     </html>

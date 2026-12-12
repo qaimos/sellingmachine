@@ -138,6 +138,8 @@ describe("MCP tools", () => {
       "approve_suggestion",
       "reject_suggestion",
       "generate_seo_copy",
+      "list_modules",
+      "set_module_enabled",
     ]);
   });
 
@@ -242,5 +244,26 @@ describe("MCP tools", () => {
     expect(body.readyToCharge).toBe(false);
     expect(body.items.find((item) => item.id === "stripe")?.next).toMatch(/STRIPE_SECRET_KEY/);
     expect(body.items.find((item) => item.id === "google_feed")?.detail).toBe(body.feedUrl);
+  });
+
+  it("lists module status without secrets and toggles only the enabled flag", async () => {
+    const owner = context("owner");
+    const missing = await callTool("list_modules", {}, owner);
+    expect(missing.isError).toBe(true);
+    owner.listModules = async () => ({ serviceAccountPrivateKey: "super-secret-key", enabled: false });
+    const listed = await callTool("list_modules", {}, owner);
+    expect(listed.text).not.toContain("super-secret-key");
+    expect(listed.text).toContain('"serviceAccountPrivateKey": ""');
+    let enabled: boolean | undefined;
+    owner.setModuleEnabled = async (id, next) => {
+      enabled = next;
+      return { id, enabled: next, aliexpressAppSecret: "hidden-secret" };
+    };
+    const toggled = await callTool("set_module_enabled", { id: "conversion", enabled: true }, owner);
+    expect(toggled.isError).toBeUndefined();
+    expect(enabled).toBe(true);
+    expect(toggled.text).not.toContain("hidden-secret");
+    const unknown = await callTool("set_module_enabled", { id: "nope", enabled: true }, owner);
+    expect(unknown.isError).toBe(true);
   });
 });

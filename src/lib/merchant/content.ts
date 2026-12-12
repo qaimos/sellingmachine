@@ -1,5 +1,6 @@
 import { createSign } from "node:crypto";
 import { toContentApiProduct, visibleFeedItems, type FeedStore, type FeedVariant } from "../feed/google";
+import { redactMerchantText } from "./redact";
 
 export function signServiceAccountJwt(input: { email: string; privateKey: string; now?: number }): string {
   const now = input.now ?? Math.floor(Date.now() / 1000);
@@ -38,11 +39,12 @@ export async function pushMerchantProducts(input: {
   origin: string;
   env?: NodeJS.ProcessEnv;
   fetchImpl?: typeof fetch;
+  credentials?: { merchantId: string; email: string; privateKey: string };
 }): Promise<PushResult> {
   const env = input.env ?? process.env;
-  const merchantId = env.GOOGLE_MERCHANT_ID;
-  const email = env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-  const privateKey = env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const merchantId = input.credentials?.merchantId || env.GOOGLE_MERCHANT_ID;
+  const email = input.credentials?.email || env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+  const privateKey = (input.credentials?.privateKey || env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY)?.replace(/\\n/g, "\n");
   if (!merchantId || !email || !privateKey) {
     return { ok: false, reason: "Google Merchant credentials are not configured." };
   }
@@ -78,7 +80,7 @@ export async function pushMerchantProducts(input: {
     );
     if (!response.ok) {
       const text = await response.text();
-      errors.push(`${item.sku}: ${text.slice(0, 240)}`);
+      errors.push(redactMerchantText(`${item.sku}: ${text}`));
     } else {
       pushed += 1;
     }

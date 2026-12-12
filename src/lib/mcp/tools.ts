@@ -6,6 +6,8 @@ import {
   decideSpendChange,
   type Scope,
 } from "../guardrails";
+import { scrubSecrets } from "../modules/secrets";
+import { getModule } from "../modules/registry";
 import { minimumPriceCents } from "../profit";
 import { parseStoreConfig, type StoreConfigPatch } from "./setup";
 
@@ -25,6 +27,8 @@ export const MCP_TOOLS = [
   { name: "approve_suggestion", description: "Approve one queued action. Price approvals are checked against the floor again.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
   { name: "reject_suggestion", description: "Reject one queued action.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
   { name: "generate_seo_copy", description: "Draft factual SEO copy. It is queued unless the key has owner scope and apply is true, and it is rejected if it makes unverifiable claims.", inputSchema: { type: "object", properties: { productId: { type: "string" }, apply: { type: "boolean" } }, required: ["productId"] } },
+  { name: "list_modules", description: "List first-party modules for this store, including whether each is enabled and its last status. Secrets are never included.", inputSchema: { type: "object", properties: {} } },
+  { name: "set_module_enabled", description: "Enable or disable one module for this store. Does not change module settings or prices.", inputSchema: { type: "object", properties: { id: { type: "string" }, enabled: { type: "boolean" } }, required: ["id", "enabled"] } },
 ] as const;
 
 export type ToolName = (typeof MCP_TOOLS)[number]["name"];
@@ -78,6 +82,8 @@ export type ToolContext = {
   completeAi(prompt: string): Promise<string | null>;
   configureStore(patch: StoreConfigPatch): Promise<Record<string, unknown>>;
   launchChecklist(): Promise<unknown>;
+  listModules?(): Promise<unknown>;
+  setModuleEnabled?(moduleId: string, enabled: boolean): Promise<unknown>;
 };
 
 export type ToolResult = { text: string; isError?: boolean };
@@ -85,7 +91,7 @@ export type ToolResult = { text: string; isError?: boolean };
 export async function callTool(name: string, args: Record<string, unknown>, ctx: ToolContext): Promise<ToolResult> {
   if (containsDiscountRequest(args)) {
     const decision = decideDiscount({ blockAutomaticDiscounts: ctx.store.blockAutomaticDiscounts });
-    return fail(decision === "reject" ? "Discounts are not created automatically." : "This version has no discount engine.");
+    return fail(decision === "reject" ? "Discounts are not created automatically." : "This tool does not change prices. Enable quantity breaks, bundles, or upsells in Modules.");
   }
   switch (name) {
     case "configure_store":
@@ -121,6 +127,15 @@ export async function callTool(name: string, args: Record<string, unknown>, ctx:
       return asResult(await ctx.rejectSuggestion(String(args.id || "")));
     case "generate_seo_copy":
       return generateSeo(args, ctx);
+    case "list_modules":
+      if (!ctx.listModules) return fail("Module status is not available.");
+      return ok(scrubSecrets(await ctx.listModules()));
+    case "set_module_enabled": {
+      if (!ctx.setModuleEnabled) return fail("Module toggles are not available.");
+      if (typeof args.id !== "string" || typeof args.enabled !== "boolean") return fail("id and enabled are required.");
+      if (!getModule(args.id)) return fail(`Unknown module ${args.id}.`);
+      return ok(scrubSecrets(await ctx.setModuleEnabled(args.id, args.enabled)));
+    }
     default:
       return fail(`Unknown tool ${name}.`);
   }

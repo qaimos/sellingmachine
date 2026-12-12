@@ -5,6 +5,9 @@ import { Chrome } from "@/components/chrome";
 import { addToCart } from "@/lib/storefront/actions";
 import { formatMoney } from "@/lib/money";
 import { customerShippingCents } from "@/lib/profit";
+import { conversionConfigSchema } from "@/lib/modules/conversion/config";
+import { conversionIsActive, productConversionCopy, type PricingFees } from "@/lib/modules/conversion/pricing";
+import { getModuleSnapshot } from "@/lib/modules/state";
 import { getCurrentStore, visibleProduct } from "@/lib/store/current";
 import { headers } from "next/headers";
 import { requestOrigin } from "@/lib/host";
@@ -30,8 +33,31 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const store = await getCurrentStore();
   if (!store) notFound();
-  const product = await visibleProduct(store.id, slug);
+  const [product, conversion] = await Promise.all([
+    visibleProduct(store.id, slug),
+    getModuleSnapshot(store.id, "conversion").catch(() => null),
+  ]);
   if (!product) notFound();
+  const fees: PricingFees = {
+    paymentFeeBps: store.paymentFeeBps,
+    paymentFixedFeeCents: store.paymentFixedFeeCents,
+    minProfitCents: store.minProfitCents,
+    shippingFlatCents: store.shippingFlatCents,
+    freeShippingThresholdCents: store.freeShippingThresholdCents,
+    neverPriceBelowCost: store.neverPriceBelowCost,
+  };
+  const conversionConfig = conversionConfigSchema.parse(conversion?.config ?? {});
+  const conversionOffers = productConversionCopy({
+    active: conversionIsActive(Boolean(conversion?.enabled), conversionConfig, store.blockAutomaticDiscounts),
+    config: conversionConfig,
+    variants: product.variants.filter((variant) => variant.stock > 0).map((variant) => ({
+      id: variant.id,
+      title: variant.title,
+      priceCents: variant.priceCents,
+      costCents: variant.costCents,
+    })),
+    fees,
+  });
   const origin = requestOrigin(await headers());
   const offers = product.variants
     .filter((variant) => (store.autoHideOutOfStock ? variant.stock > 0 : true))
@@ -76,6 +102,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             })}
             <button className="btn" type="submit">Add to cart</button>
           </form>
+          {conversionOffers.breaks.length ? (
+            <ul>
+              {conversionOffers.breaks.map((offer) => (
+                <li key={`${offer.variantId}-${offer.minQuantity}`}>
+                  {offer.variantTitle}: buy {offer.minQuantity}, save {offer.percentOff}% ({formatMoney(offer.unitPriceCents, store.currency)} each)
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {conversionOffers.bundles.length ? (
+            <ul>
+              {conversionOffers.bundles.map((offer) => (
+                <li key={offer.id}>{offer.title}: save {offer.percentOff}% when every item in the bundle is in the cart.</li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       </article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

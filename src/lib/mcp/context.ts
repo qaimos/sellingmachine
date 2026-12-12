@@ -8,6 +8,8 @@ import { applySuggestion, rejectSuggestion } from "../suggestions/apply";
 import { shipTo } from "../store/current";
 import { slugify } from "../money";
 import { buildLaunchChecklist, storeOrigin, type StoreConfigPatch } from "./setup";
+import { listModuleSnapshots, setModuleEnabled as saveModuleEnabled } from "../modules/state";
+import { scrubSecrets } from "../modules/secrets";
 import type { ToolContext } from "./tools";
 
 export async function contextForApiKey(token: string): Promise<ToolContext | null> {
@@ -262,6 +264,12 @@ export async function contextForApiKey(token: string): Promise<ToolContext | nul
         googleMerchantPushConfigured: Boolean(env.GOOGLE_MERCHANT_ID && env.GOOGLE_SERVICE_ACCOUNT_EMAIL && env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY),
         adminPasswordConfigured: Boolean(env.ADMIN_PASSWORD),
       });
+    },
+    async listModules() {
+      return scrubSecrets(await listModuleSnapshots(store.id));
+    },
+    async setModuleEnabled(moduleId, enabled) {
+      return scrubSecrets(await saveModuleEnabled(store.id, moduleId, enabled));
     },
   };
   return ctx;

@@ -27,9 +27,12 @@ export async function addToCart(formData: FormData) {
   const variant = await db().variant.findFirst({ where: { id: variantId, product: { storeId: store.id, status: "active" } } });
   if (!variant) redirect("/cart");
   const cart = await readCart();
+  const role = formData.get("role") === "upsell" ? "upsell" : undefined;
   const existing = cart.items.find((item) => item.variantId === variantId);
-  if (existing) existing.quantity = Math.min(10, existing.quantity + 1);
-  else cart.items.push({ variantId, quantity: 1 });
+  if (existing) {
+    existing.quantity = Math.min(10, existing.quantity + 1);
+    if (role) existing.role = role;
+  } else cart.items.push({ variantId, quantity: 1, ...(role ? { role } : {}) });
   await writeCart(cart);
   await db().analyticsEvent.create({ data: { storeId: store.id, type: "add_to_cart", path: "/cart", productId: variant.productId } });
   await db().productMetric.upsert({

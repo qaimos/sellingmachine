@@ -3,8 +3,10 @@ import { buildCheckoutSessionParams } from "../stripe/session";
 import { getStripe } from "../stripe/client";
 import { db } from "../db";
 import { shipTo } from "../store/current";
+import { priceCart, type PricingFees } from "../modules/conversion/pricing";
+import { getModuleSnapshot } from "../modules/state";
 
-export type CheckoutItem = { variantId: string; quantity: number };
+export type CheckoutItem = { variantId: string; quantity: number; role?: "upsell" };
 
 export async function startCheckout(input: {
   storeId: string;
@@ -17,7 +19,11 @@ export async function startCheckout(input: {
   }
   const cleaned = input.items
     .filter((item) => item.variantId && Number.isInteger(item.quantity))
-    .map((item) => ({ variantId: item.variantId, quantity: Math.min(10, Math.max(1, item.quantity)) }))
+    .map((item) => ({
+      variantId: item.variantId,
+      quantity: Math.min(10, Math.max(1, item.quantity)),
+      ...(item.role === "upsell" ? { role: "upsell" as const } : {}),
+    }))
     .slice(0, 20);
   if (!cleaned.length) return { error: "The cart is empty." };
 
@@ -32,7 +38,7 @@ export async function startCheckout(input: {
 
   let subtotal = 0;
   let supplierCost = 0;
-  const lines: { variantId: string; title: string; sku: string; quantity: number; priceCents: number; costCents: number; supplierVid: string | null; imageUrl?: string }[] = [];
+  const lines: { variantId: string; title: string; sku: string; quantity: number; priceCents: number; costCents: number; supplierVid: string | null; imageUrl?: string; role?: "upsell" }[] = [];
   for (const item of cleaned) {
     const variant = byId.get(item.variantId);
     if (!variant || variant.product.storeId !== store.id || variant.product.status !== "active") {
@@ -52,7 +58,14 @@ export async function startCheckout(input: {
       costCents: variant.costCents,
       supplierVid: variant.supplierVid,
       imageUrl: variant.imageUrl || variant.product.images[0]?.url,
+      role: item.role,
     });
+  }
+  const priced = await applyConversionPrices(store, lines);
+  subtotal = priced.subtotalCents;
+  for (const line of lines) {
+    const next = priced.lines.find((item) => item.variantId === line.variantId);
+    if (next) line.priceCents = next.unitPriceCents;
   }
   const shippingCents = customerShippingCents(subtotal, store.shippingFlatCents, store.freeShippingThresholdCents);
   const totalCents = subtotal + shippingCents;
@@ -136,4 +149,47 @@ export async function startCheckout(input: {
 
 function unique(values: string[]): string[] {
   return [...new Set(values)];
+}
+
+async function applyConversionPrices(
+  store: {
+    id: string;
+    blockAutomaticDiscounts: boolean;
+    paymentFeeBps: number;
+    paymentFixedFeeCents: number;
+    minProfitCents: number;
+    shippingFlatCents: number;
+    freeShippingThresholdCents: number | null;
+    neverPriceBelowCost: boolean;
+  },
+  lines: { variantId: string; quantity: number; priceCents: number; costCents: number; role?: "upsell" }[],
+) {
+  const fees: PricingFees = {
+    paymentFeeBps: store.paymentFeeBps,
+    paymentFixedFeeCents: store.paymentFixedFeeCents,
+    minProfitCents: store.minProfitCents,
+    shippingFlatCents: store.shippingFlatCents,
+    freeShippingThresholdCents: store.freeShippingThresholdCents,
+    neverPriceBelowCost: store.neverPriceBelowCost,
+  };
+  const base = priceCart({
+    moduleEnabled: false,
+    config: {},
+    blockAutomaticDiscounts: store.blockAutomaticDiscounts,
+    fees,
+    lines,
+  });
+  try {
+    const snapshot = await getModuleSnapshot(store.id, "conversion");
+    if (!snapshot) return base;
+    return priceCart({
+      moduleEnabled: snapshot.enabled,
+      config: snapshot.config,
+      blockAutomaticDiscounts: store.blockAutomaticDiscounts,
+      fees,
+      lines,
+    });
+  } catch {
+    return base;
+  }
 }

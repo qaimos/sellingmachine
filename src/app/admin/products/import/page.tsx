@@ -7,7 +7,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
   return (
     <AdminFrame>
       <h1>Import a supplier product</h1>
-      <p>CJ Dropshipping uses a product id from API 2.0. The example connector accepts <code>EX-MUG-01</code> with no network call. The retail price is set at the profit floor.</p>
+      <p>CJ Dropshipping uses a product id from API 2.0. The example connector accepts <code>EX-MUG-01</code> with no network call. Manual fulfillment does not import a catalog. AliExpress is listed so it can be configured, and import is not available yet. The retail price is set at the profit floor.</p>
       {error ? <p className="notice">{error}</p> : null}
       <form action={importProduct} className="stack panel">
         <label>

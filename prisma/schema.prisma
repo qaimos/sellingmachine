@@ -46,6 +46,7 @@ model Store {
   suggestions Suggestion[]
   events      AnalyticsEvent[]
   candidates  SupplierCandidate[]
+  modules     StoreModule[]
 }
 
 model Collection {
@@ -225,6 +226,21 @@ model AnalyticsEvent {
 
   @@index([storeId, createdAt])
   @@index([storeId, type])
+}
+
+model StoreModule {
+  id         String    @id @default(cuid())
+  storeId    String
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  moduleId   String
+  enabled    Boolean
+  configJson String    @default("{}") @db.Text
+  updatedAt  DateTime  @updatedAt
+  lastSyncAt DateTime?
+  lastStatus String?   @db.Text
+
+  @@unique([storeId, moduleId])
+  @@index([storeId])
 }
 
 model SupplierCandidate {

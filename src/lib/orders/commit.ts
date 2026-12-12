@@ -2,6 +2,9 @@ import { orderProfitCents } from "../profit";
 import { shouldHideForStock } from "../guardrails";
 import { renderOrderConfirmation, renderShippingUpdate } from "../email/templates";
 import { fromAddress, sendTransactional } from "../email/send";
+import { buildManualFulfillment } from "../suppliers/manual";
+import { suppliersConfigSchema } from "../modules/suppliers/config";
+import { getModuleSnapshot } from "../modules/state";
 import { getConnector } from "../suppliers/registry";
 import type { FulfillmentDeps, PaidSession } from "../stripe/fulfill";
 import { db } from "../db";
@@ -126,9 +129,13 @@ export async function emailOrder(orderId: string, origin: string, kind: "confirm
 export async function pushOrder(orderId: string): Promise<void> {
   const order = await db().order.findUnique({ where: { id: orderId }, include: { items: true, store: true } });
   if (!order || order.supplierOrderId || !order.supplierConnector) return;
+  const address = JSON.parse(order.shippingAddressJson || "{}") as PaidSession["address"];
+  if (order.supplierConnector === "manual") {
+    await pushManualOrder(order, address);
+    return;
+  }
   const items = order.items.filter((item) => item.supplierVid);
   if (!items.length) return;
-  const address = JSON.parse(order.shippingAddressJson || "{}") as PaidSession["address"];
   if (!address?.line1 || !address.country) {
     await db().order.update({ where: { id: order.id }, data: { supplierError: "Paid order is missing a shipping address, so it was not sent to the supplier." } });
     return;
@@ -159,6 +166,62 @@ export async function pushOrder(orderId: string): Promise<void> {
       where: { id: order.id },
       data: { supplierError: error instanceof Error ? error.message.slice(0, 500) : "Supplier push failed." },
     });
+  }
+}
+
+type ManualOrder = {
+  id: string;
+  storeId: string;
+  number: number;
+  email: string;
+  items: { sku: string; quantity: number; title?: string }[];
+  store: { name: string; supportEmail: string | null };
+};
+
+async function pushManualOrder(order: ManualOrder, address: PaidSession["address"]): Promise<void> {
+  if (!address?.line1 || !address.country) {
+    await db().order.update({
+      where: { id: order.id },
+      data: { supplierError: "Paid order is missing a shipping address, so it was not marked ready for manual fulfillment." },
+    });
+    return;
+  }
+  const snapshot = await getModuleSnapshot(order.storeId, "suppliers").catch(() => null);
+  const config = suppliersConfigSchema.parse(snapshot?.config ?? {});
+  const notifyEmail = config.manualNotifyEmail || order.store.supportEmail || "";
+  const built = buildManualFulfillment(
+    {
+      orderNumber: `SM-${order.number}`,
+      email: order.email,
+      address: {
+        name: address.name || order.email,
+        phone: address.phone || undefined,
+        line1: address.line1 || "",
+        line2: address.line2 || undefined,
+        city: address.city || "",
+        state: address.state || undefined,
+        postalCode: address.postalCode || undefined,
+        countryCode: address.country,
+      },
+      items: order.items.map((item) => ({ sku: item.sku, quantity: item.quantity, title: item.title })),
+    },
+    { env: process.env, notifyEmail, storeName: order.store.name },
+  );
+  await db().order.update({
+    where: { id: order.id },
+    data: { supplierOrderId: built.supplierOrderId, supplierConnector: "manual", supplierError: null },
+  });
+  if (!built.notice) return;
+  const result = await sendTransactional({
+    to: built.notice.to,
+    from: fromAddress(order.store.name),
+    subject: built.notice.subject,
+    html: built.notice.html,
+    text: built.notice.text,
+    idempotencyKey: `manual-fulfillment/${order.id}`,
+  });
+  if ("error" in result && result.error) {
+    await db().order.update({ where: { id: order.id }, data: { supplierError: result.error.slice(0, 500) } });
   }
 }
 

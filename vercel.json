@@ -9,6 +9,10 @@
     {
       "path": "/api/cron/tracking",
       "schedule": "45 6 * * *"
+    },
+    {
+      "path": "/api/cron/merchant",
+      "schedule": "30 7 * * *"
     }
   ]
 }

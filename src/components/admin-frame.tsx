@@ -22,6 +22,7 @@ export async function AdminFrame({ children }: { children: React.ReactNode }) {
             <Link href="/admin/orders">Orders</Link>
             <Link href="/admin/suggestions">Queue</Link>
             <Link href="/admin/analytics">Analytics</Link>
+            <Link href="/admin/modules">Modules</Link>
             <Link href="/admin/settings">Settings</Link>
             <Link href="/">Store</Link>
           </nav>

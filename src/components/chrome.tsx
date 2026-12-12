@@ -4,6 +4,7 @@ import { readCart } from "@/lib/storefront/actions";
 import { db } from "@/lib/db";
 import { brandFor } from "@/lib/brand";
 import { formatMoney } from "@/lib/money";
+import { SantaHat, Snowfall } from "@/components/holiday-decor";
 
 export async function Chrome({
   store,
@@ -19,6 +20,7 @@ export async function Chrome({
   const threshold = store?.freeShippingThresholdCents;
   return (
     <>
+      {store ? <Snowfall /> : null}
       <a className="skip" href="#content">Skip to content</a>
       {store ? (
         <div className="announce">
@@ -31,7 +33,10 @@ export async function Chrome({
       <header className="masthead">
         <div className="wrap mast">
           <Link className="mark" href="/" aria-label={`${store?.name ?? "Store"} home`}>
-            <i aria-hidden="true">{(store?.name ?? "S").slice(0, 1)}</i>
+            <i aria-hidden="true">
+              {(store?.name ?? "S").slice(0, 1)}
+              <SantaHat className="santa-hat-logo" />
+            </i>
             <strong>{store?.name ?? "SellingMachine"}</strong>
           </Link>
           <nav className="nav" aria-label="Shop">

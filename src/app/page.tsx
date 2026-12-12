@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Beacon } from "@/components/beacon";
 import { Chrome } from "@/components/chrome";
+import { SantaHat } from "@/components/holiday-decor";
 import { ProductCard } from "@/components/product-card";
 import { brandFor } from "@/lib/brand";
 import { db } from "@/lib/db";
@@ -52,7 +53,7 @@ export default async function HomePage() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <p className="kicker">{brand.eyebrow}</p>
+            <p className="kicker"><SantaHat className="santa-hat-kicker" />{brand.eyebrow}</p>
             <h1>{brand.headline}</h1>
             <p className="lede">{brand.sub}</p>
             <div className="cta-row">

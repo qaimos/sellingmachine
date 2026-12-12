@@ -221,3 +221,21 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line
 @media (max-width: 560px) {
   .module-grid { grid-template-columns: 1fr; }
 }
+
+/* Holiday decor (toggle in src/components/holiday-decor.tsx) */
+.holiday-snow { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 25; }
+.holiday-flake {
+  position: absolute; top: -6vh; line-height: 1; color: #a9c6dc;
+  text-shadow: 0 0 1px rgba(70, 100, 125, .55), 0 1px 2px rgba(70, 100, 125, .25);
+  will-change: transform; animation-name: holiday-fall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+@keyframes holiday-fall {
+  0% { transform: translate3d(0, -6vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--drift, 0px), 112vh, 0) rotate(360deg); }
+}
+.mark i { position: relative; }
+.santa-hat { display: block; pointer-events: none; }
+.santa-hat-logo { position: absolute; width: 30px; height: 23px; top: -14px; right: -9px; transform: rotate(18deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)); }
+.santa-hat-kicker { display: inline-block; width: 34px; height: 26px; vertical-align: -7px; margin: -6px 6px -4px 0; transform: rotate(-12deg); }
+@media (prefers-reduced-motion: reduce) { .holiday-snow { display: none; } }
+@media print { .holiday-snow { display: none; } }

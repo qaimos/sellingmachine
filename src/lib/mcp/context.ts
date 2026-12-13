@@ -4,6 +4,7 @@ import { hashApiKey } from "../auth";
 import { db } from "../db";
 import { importSupplierProduct } from "../catalog/import";
 import { syncStoreStock } from "../jobs/run";
+import { topPageViewCountries } from "../analytics/summary";
 import { applySuggestion, rejectSuggestion } from "../suggestions/apply";
 import { shipTo } from "../store/current";
 import { slugify } from "../money";
@@ -172,8 +173,11 @@ export async function contextForApiKey(token: string): Promise<ToolContext | nul
         db().analyticsEvent.count({ where: { storeId: store.id, type: "checkout" } }),
         db().analyticsEvent.count({ where: { storeId: store.id, type: "sale" } }),
       ]);
-      const sources = await db().analyticsEvent.groupBy({ by: ["utmSource"], where: { storeId: store.id, utmSource: { not: null } }, _count: true });
-      return { views, carts, checkouts, sales, utmSources: sources };
+      const [sources, countries] = await Promise.all([
+        db().analyticsEvent.groupBy({ by: ["utmSource"], where: { storeId: store.id, utmSource: { not: null } }, _count: true }),
+        topPageViewCountries(store.id),
+      ]);
+      return { views, carts, checkouts, sales, utmSources: sources, countries };
     },
     async profitReport() {
       const products = await db().product.findMany({ where: { storeId: store.id }, include: { variants: true, metric: true } });

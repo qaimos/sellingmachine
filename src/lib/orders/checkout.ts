@@ -13,6 +13,7 @@ export async function startCheckout(input: {
   email?: string;
   items: CheckoutItem[];
   origin: string;
+  country?: string | null;
 }): Promise<{ url: string; orderId: string } | { error: string }> {
   if (!process.env.STRIPE_SECRET_KEY) {
     return { error: "Stripe is not configured. Add STRIPE_SECRET_KEY to the environment." };
@@ -131,7 +132,7 @@ export async function startCheckout(input: {
     if (!session.url) throw new Error("Stripe did not return a Checkout URL.");
     await db().order.update({ where: { id: order.id }, data: { stripeSessionId: session.id } });
     await db().analyticsEvent.create({
-      data: { storeId: store.id, type: "checkout", path: "/cart", productId: variants[0]?.productId },
+      data: { storeId: store.id, type: "checkout", path: "/cart", productId: variants[0]?.productId, country: input.country ?? null },
     });
     for (const variant of variants) {
       await db().productMetric.upsert({

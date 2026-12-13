@@ -21,7 +21,7 @@ export const MCP_TOOLS = [
   { name: "sync_stock", description: "Refresh supplier stock and cost. Out-of-stock products are hidden when that guardrail is on.", inputSchema: { type: "object", properties: {} } },
   { name: "list_orders", description: "List recent orders.", inputSchema: { type: "object", properties: { limit: { type: "integer" } } } },
   { name: "get_order", description: "Read one order, including payment status and tracking.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
-  { name: "analytics_summary", description: "Page views, add-to-carts, checkouts, and sales for this store.", inputSchema: { type: "object", properties: {} } },
+  { name: "analytics_summary", description: "Page views, add-to-carts, checkouts, sales, and top countries by page views for this store.", inputSchema: { type: "object", properties: {} } },
   { name: "profit_report", description: "Per-product unit profit using the configured payment fees and supplier landed cost.", inputSchema: { type: "object", properties: {} } },
   { name: "list_suggestions", description: "List the approval queue.", inputSchema: { type: "object", properties: { status: { type: "string" } } } },
   { name: "approve_suggestion", description: "Approve one queued action. Price approvals are checked against the floor again.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },

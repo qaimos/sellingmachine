@@ -222,10 +222,13 @@ model AnalyticsEvent {
   utmSource   String?
   utmMedium   String?
   utmCampaign String?
+  /// ISO 3166-1 alpha-2 country of the visitor, when the edge provided one.
+  country     String?
   createdAt   DateTime @default(now())
 
   @@index([storeId, createdAt])
   @@index([storeId, type])
+  @@index([storeId, type, country])
 }
 
 model StoreModule {

@@ -201,7 +201,8 @@ export async function seedDemo(prisma: PrismaClient = db()): Promise<void> {
     collectionIds.set(slug, row.id);
   }
 
-  for (const product of products) {
+  const demoCountries = ["US", "GB", "DE", "CA", "AU"];
+  for (const [index, product] of products.entries()) {
     const existing = await prisma.product.findUnique({
       where: { storeId_slug: { storeId: store.id, slug: product.slug } },
     });
@@ -252,6 +253,7 @@ export async function seedDemo(prisma: PrismaClient = db()): Promise<void> {
           utmSource: "demo",
           utmMedium: "seed",
           utmCampaign: "sample",
+          country: demoCountries[index % demoCountries.length],
         },
       });
     }

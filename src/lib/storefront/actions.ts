@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { countryFromHeaders } from "../analytics/country";
 import { db } from "../db";
 import { requestOrigin } from "../host";
 import { startCheckout } from "../orders/checkout";
@@ -38,7 +39,10 @@ export async function addToCart(formData: FormData) {
     if (role) existing.role = role;
   } else cart.items.push({ variantId, quantity: Math.min(limit, Math.max(1, requested)), ...(role ? { role } : {}) });
   await writeCart(cart);
-  await db().analyticsEvent.create({ data: { storeId: store.id, type: "add_to_cart", path: "/cart", productId: variant.productId } });
+  const headerList = await headers();
+  await db().analyticsEvent.create({
+    data: { storeId: store.id, type: "add_to_cart", path: "/cart", productId: variant.productId, country: countryFromHeaders(headerList) },
+  });
   await db().productMetric.upsert({
     where: { productId: variant.productId },
     update: { addToCarts: { increment: 1 } },
@@ -75,7 +79,13 @@ export async function checkout(formData: FormData) {
   const email = String(formData.get("email") || "").trim();
   const cart = await readCart();
   const headerList = await headers();
-  const result = await startCheckout({ storeId: store.id, email: email || undefined, items: cart.items, origin: requestOrigin(headerList) });
+  const result = await startCheckout({
+    storeId: store.id,
+    email: email || undefined,
+    items: cart.items,
+    origin: requestOrigin(headerList),
+    country: countryFromHeaders(headerList),
+  });
   if ("error" in result) redirect(`/cart?error=${encodeURIComponent(result.error)}`);
   const jar = await cookies();
   jar.delete(CART);

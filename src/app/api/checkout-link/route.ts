@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { countryFromHeaders } from "@/lib/analytics/country";
 import { agentHeaders } from "@/lib/catalog/public";
 import { requestOrigin } from "@/lib/host";
 import { startCheckout } from "@/lib/orders/checkout";
@@ -25,11 +26,13 @@ export async function POST(request: Request) {
     if (!variantId) return agentHeaders(Response.json({ error: "Each item needs a variantId or sku." }, { status: 400 }));
     items.push({ variantId, quantity: item.quantity || 1 });
   }
+  const headerList = await headers();
   const result = await startCheckout({
     storeId: store.id,
     email: body.email,
     items,
-    origin: requestOrigin(await headers()),
+    origin: requestOrigin(headerList),
+    country: countryFromHeaders(headerList),
   });
   if ("error" in result) return agentHeaders(Response.json({ error: result.error }, { status: result.error.includes("Stripe") ? 503 : 400 }));
   return agentHeaders(Response.json({ url: result.url, orderId: result.orderId }));

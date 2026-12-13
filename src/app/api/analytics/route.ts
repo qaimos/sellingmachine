@@ -1,3 +1,4 @@
+import { countryFromHeaders } from "@/lib/analytics/country";
 import { db } from "@/lib/db";
 import { getCurrentStore } from "@/lib/store/current";
 
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
       utmSource: clip(body.utmSource),
       utmMedium: clip(body.utmMedium),
       utmCampaign: clip(body.utmCampaign),
+      country: countryFromHeaders(request.headers),
     },
   });
   if (productId) {

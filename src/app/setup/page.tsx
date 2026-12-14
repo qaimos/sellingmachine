@@ -1,3 +1,7 @@
+import { notFound } from "next/navigation";
+
+export const dynamic = "force-dynamic";
+
 const KEYS = [
   "DATABASE_URL",
   "STRIPE_SECRET_KEY",
@@ -13,6 +17,8 @@ const KEYS = [
 ];
 
 export default function SetupPage() {
+  // Local first-run wizard only. In production it would tell anyone which services the store uses.
+  if (process.env.NODE_ENV !== "development" || process.env.VERCEL) notFound();
   return (
     <main className="wrap" style={{ padding: "32px 0 64px", maxWidth: 720 }}>
       <p className="kicker">First run</p>

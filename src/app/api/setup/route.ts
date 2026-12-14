@@ -25,9 +25,8 @@ const ALLOWED = [
 ] as const;
 
 export async function POST(request: Request) {
-  const host = request.headers.get("host") || "";
-  const local = host.startsWith("localhost") || host.startsWith("127.0.0.1");
-  if (process.env.VERCEL || !local) {
+  // Dev server only. The Host header is client-controlled, so it can't prove the request is local.
+  if (process.env.NODE_ENV !== "development" || process.env.VERCEL) {
     return Response.json(
       { error: "This wizard writes .env.local on localhost only. On Vercel, set the same keys in the project environment." },
       { status: 403 },

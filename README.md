@@ -1,4 +1,4 @@
-# SellingMachine — The Free, Open-Source Shopify Killer
+# SellingMachine — The free, open-source Shopify alternative your AI runs
 
 **This is not dropshipping. This is Dropshipping 2.0.**
 

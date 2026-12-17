@@ -9,3 +9,6 @@ contact_links:
   - name: Show your shop
     url: https://github.com/qaimos/sellingmachine/discussions/categories/show-and-tell
     about: Built a shop with SellingMachine? Show it to the community.
+  - name: Chat on Discord
+    url: https://discord.gg/kbs4JVbTAv
+    about: Join the Free SellingMachine community on Discord.

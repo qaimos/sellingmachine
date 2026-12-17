@@ -6,6 +6,7 @@ Thanks for helping build SellingMachine, a free, open-source Shopify & Etsy alte
 
 - **Ideas and feature votes:** [GitHub Discussions](https://github.com/qaimos/sellingmachine/discussions), starting with [Vote for the next features](https://github.com/qaimos/sellingmachine/discussions/8). Please discuss bigger features there before writing code, so effort isn't wasted.
 - **Questions:** the *Q&A* category in Discussions.
+- **Chat:** join us on Discord in [Free SellingMachine](https://discord.gg/kbs4JVbTAv).
 - **Bugs:** open a [bug report](https://github.com/qaimos/sellingmachine/issues/new?template=bug_report.yml).
 - **Build in public:** [@SellingMachineX](https://x.com/SellingMachineX) on X.
 

@@ -4,6 +4,7 @@ import { adminAuthed } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { selectStore, logout } from "@/lib/admin/actions";
 import { getAdminStore } from "@/lib/store/current";
+import { BUILT_BY_URL, showBuiltBy } from "@/lib/built-by";
 
 export async function AdminFrame({ children }: { children: React.ReactNode }) {
   if (!(await adminAuthed())) redirect("/admin/login");
@@ -43,6 +44,11 @@ export async function AdminFrame({ children }: { children: React.ReactNode }) {
           <button className="btn secondary" formAction={logout} type="submit">Log out</button>
         </form>
         {children}
+        {showBuiltBy() ? (
+          <footer className="admin-built-by muted small">
+            Built by <a href={BUILT_BY_URL} rel="noopener">qaimos.co.uk</a>
+          </footer>
+        ) : null}
       </div>
     </div>
   );

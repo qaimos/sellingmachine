@@ -21,12 +21,25 @@ lessons). It is separate from the shop account, which promotes the two live shop
 The owner created the account on their phone, because X asked for a live face check
 during sign-up.
 
-Status on 17 Dec 2026: the account exists. The avatar, banner, bio and pinned intro
-post below were prepared but not yet applied to the profile.
+Status on 17 Dec 2026: the profile is live. The avatar, banner, website and pinned
+intro post (https://x.com/SellingMachineX/status/2133427597170430069) are all set.
+The bio below is the current one.
+
+## Positioning and post tone
+
+- SellingMachine is a **free alternative to Shopify and Etsy**.
+- It is **available globally**: anyone, anywhere can run it. It is not US-only.
+  (The two live shops sell to the US, but the engine itself is not limited to one country.)
+- Stress that **the merchant is always in control**: your own shop, your own data,
+  your own rules.
+- Post tone: a playful "shhh, don't tell your neighbour" secret-tip style.
+- Use real repo facts only. No made-up metrics, numbers or claims.
 
 ### Bio
 
-> Building SellingMachine in public: a free, MIT-licensed Next.js storefront engine that runs two live US shops. Progress, fixes and what we learn.
+> Free, open-source Shopify & Etsy alternative anyone, anywhere can run. Your shop, your data, your rules: you're always in control. Built in public.
+
+This is also the GitHub repo "About" description.
 
 ### Brand assets
 
@@ -52,34 +65,26 @@ Code: https://github.com/qaimos/sellingmachine
 Progress post 1:
 
 ```
-Build log, 12 Dec: moved our two live shops off Shopify and onto SellingMachine, our own Next.js storefront.
-
-Added 301 redirects from the old Shopify product URLs so existing links and indexed pages still land on the right product.
+Shhh, don't tell your neighbour 🤫 On 12 Dec we moved two live shops off Shopify onto SellingMachine, our own free Next.js storefront. Old product links still work thanks to 301 redirects. Open source, use it in any country: github.com/qaimos/sellingmachine
 ```
 
 Progress post 2:
 
 ```
-Build log, 12 Dec: added a per-store module system with five first-party modules, including Google Merchant Center sync and social product feeds (Meta, TikTok, Pinterest).
-
-Conversion rules are off by default, and saved secrets are never shown in admin.
+Psst, keep this between us 🤫 SellingMachine now has per-store modules, including Google Merchant Center sync and product feeds for Meta, TikTok and Pinterest. No platform subscription: it's free and MIT-licensed. github.com/qaimos/sellingmachine
 ```
 
 Progress post 3:
 
 ```
-Build log:
-- 13 Dec: analytics events now record the visitor's country, with a country breakdown in admin analytics.
-- 15 Dec: locked /setup and /api/setup to the local dev server.
-- In progress: a Resend inbound forwarder and an owner BCC on outgoing mail.
+Quiet tip, don't spread it around 🤫 New this week in SellingMachine: visitor-country analytics, a locked-down setup page, and inbound email forwarding on the way. A free Shopify alternative anyone, anywhere can run. github.com/qaimos/sellingmachine
 ```
 
 Sources for the posts:
 
 - 12 Dec move off Shopify: project history; commit 30d8931 "Add 301 redirects from legacy Shopify product URLs".
 - Commit fbb7ee9 "Add a per-store module system and five first-party modules" (#1); feeds in `src/app/feeds/`.
-- Commit 1948111 "Record visitor country on analytics events (#2)".
-- Commit a07998f "Lock /setup and /api/setup to the local dev server".
+- Progress post 3: commit 1948111 "Record visitor country on analytics events (#2)" and commit a07998f "Lock /setup and /api/setup to the local dev server"; inbound email forwarding is the Resend work described below.
 
 ## Project email: sellingmachine@weeklyhomesupply.com
 

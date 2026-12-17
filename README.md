@@ -101,4 +101,4 @@ The demo shop is http://localhost:3000. Admin is http://localhost:3000/admin. ht
 
 `npm test` and `npm run build` are the checks that matter.
 
-More detail: [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [AI_SETUP_PROMPT.md](AI_SETUP_PROMPT.md). License: [MIT](LICENSE).
+More detail: [ARCHITECTURE.md](ARCHITECTURE.md), [docs/build-in-public.md](docs/build-in-public.md), [ROADMAP.md](ROADMAP.md), [AI_SETUP_PROMPT.md](AI_SETUP_PROMPT.md). License: [MIT](LICENSE).

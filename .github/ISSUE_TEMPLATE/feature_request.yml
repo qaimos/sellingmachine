@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest an improvement (please vote or discuss in Discussions first)
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Feature ideas and votes live in [GitHub Discussions](https://github.com/qaimos/sellingmachine/discussions).
+        Please check [Vote for the next features](https://github.com/qaimos/sellingmachine/discussions/8) and the [Ideas category](https://github.com/qaimos/sellingmachine/discussions/categories/ideas) first, and vote 👍 there if your idea is already listed.
+  - type: input
+    id: discussion
+    attributes:
+      label: Related discussion
+      description: Link to the discussion where this idea was proposed or voted on, if any.
+      placeholder: https://github.com/qaimos/sellingmachine/discussions/...
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

@@ -113,4 +113,13 @@ The demo shop is http://localhost:3000. Admin is http://localhost:3000/admin. Af
 
 `npm test` and `npm run build` are the checks that matter.
 
+## Community
+
+**Why pay for Shopify when you can own a better shop for free?** SellingMachine is free and MIT-licensed, and you can run it anywhere. There's no monthly platform fee and no platform transaction fee, and you own the code and your data. Your shop, your data, your rules: you're always in control.
+
+- 💬 [GitHub Discussions](https://github.com/qaimos/sellingmachine/discussions): questions, ideas, and shops built with SellingMachine. Start with the [welcome post](https://github.com/qaimos/sellingmachine/discussions/7).
+- 🗳️ [Vote for the next features](https://github.com/qaimos/sellingmachine/discussions/8): react 👍 on the feature comments you want built next, or suggest your own idea.
+- 𝕏 Follow the build in public on [@SellingMachineX](https://x.com/SellingMachineX).
+- 🛠️ Want to contribute? See [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md).
+
 More detail: [ARCHITECTURE.md](ARCHITECTURE.md), [docs/build-in-public.md](docs/build-in-public.md), [ROADMAP.md](ROADMAP.md), [AI_SETUP_PROMPT.md](AI_SETUP_PROMPT.md). License: [MIT](LICENSE).

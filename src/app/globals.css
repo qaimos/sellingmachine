@@ -289,3 +289,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line
   .qs-layout, .qs-providers, .qs-looks, .qs-split { grid-template-columns: 1fr; }
   .qs-rail { grid-template-columns: repeat(3, 1fr); margin-top: 0; }
 }
+.footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }
+.built-by a, .admin-built-by a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.built-by a:hover, .admin-built-by a:hover { color: var(--accent); }
+.admin-built-by { border-top: 1px solid #3a332c; color: #c9b99f; margin-top: 32px; padding: 14px 0 24px; text-align: center; }

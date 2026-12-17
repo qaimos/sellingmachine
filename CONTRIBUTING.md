@@ -67,3 +67,5 @@ Add or update tests for behaviour you change. Keep changes focused; small pull r
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the code is laid out
 - [ROADMAP.md](ROADMAP.md): planned work
 - [docs/quick-setup.md](docs/quick-setup.md): the quick setup wizard
+
+Built by [qaimos.co.uk](https://qaimos.co.uk).

@@ -1,5 +1,7 @@
 # SellingMachine — The free, open-source Shopify alternative your AI runs
 
+Built by [qaimos.co.uk](https://qaimos.co.uk)
+
 **This is not dropshipping. This is Dropshipping 2.0.**
 
 Connect your AI. Tell it the niche. Wake up to a store with products, SEO, and a Google Shopping feed. Zero monthly fees.
@@ -124,3 +126,5 @@ The demo shop is http://localhost:3000. Admin is http://localhost:3000/admin. Af
 - 🛠️ Want to contribute? See [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 More detail: [ARCHITECTURE.md](ARCHITECTURE.md), [docs/build-in-public.md](docs/build-in-public.md), [ROADMAP.md](ROADMAP.md), [AI_SETUP_PROMPT.md](AI_SETUP_PROMPT.md). License: [MIT](LICENSE).
+
+Built by [qaimos.co.uk](https://qaimos.co.uk). To hide the "Built by qaimos.co.uk" credit in the storefront and admin footers, set `SHOW_BUILT_BY=false` in your environment.

@@ -4,6 +4,8 @@
   "private": true,
   "license": "MIT",
   "description": "SellingMachine, the open-source Shopify alternative for self-hosted stores.",
+  "author": "QAIMOS LTD (https://qaimos.co.uk)",
+  "homepage": "https://qaimos.co.uk",
   "repository": {
     "type": "git",
     "url": "https://github.com/qaimos/sellingmachine.git"

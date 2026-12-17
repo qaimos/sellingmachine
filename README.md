@@ -119,6 +119,7 @@ The demo shop is http://localhost:3000. Admin is http://localhost:3000/admin. Af
 
 - 💬 [GitHub Discussions](https://github.com/qaimos/sellingmachine/discussions): questions, ideas, and shops built with SellingMachine. Start with the [welcome post](https://github.com/qaimos/sellingmachine/discussions/7).
 - 🗳️ [Vote for the next features](https://github.com/qaimos/sellingmachine/discussions/8): react 👍 on the feature comments you want built next, or suggest your own idea.
+- 💬 Chat with us on Discord: [Free SellingMachine](https://discord.gg/kbs4JVbTAv).
 - 𝕏 Follow the build in public on [@SellingMachineX](https://x.com/SellingMachineX).
 - 🛠️ Want to contribute? See [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md).
 

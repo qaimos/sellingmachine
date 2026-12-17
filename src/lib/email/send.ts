@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { ownerBcc } from "./owner-copy";
 
 export type SendResult =
   | { skipped: true; reason: string }
@@ -26,6 +27,8 @@ export async function sendTransactional(input: {
       html: input.html,
       text: input.text,
       replyTo: input.replyTo,
+      // Owner copy rule: mail sent from @weeklyhomesupply.com is BCC'd to the owner.
+      bcc: ownerBcc(input.from),
     },
     { idempotencyKey: input.idempotencyKey },
   );

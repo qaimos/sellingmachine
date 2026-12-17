@@ -4,24 +4,29 @@ import { Beacon } from "@/components/beacon";
 import { Chrome } from "@/components/chrome";
 import { SantaHat } from "@/components/holiday-decor";
 import { ProductCard } from "@/components/product-card";
+import { QuickStorefront } from "@/components/quick-storefront";
 import { brandFor } from "@/lib/brand";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
+import { quickSetupDraftOnly, readQuickSetupPresentation } from "@/lib/quick-setup/present";
 import { getCurrentStore, visibleProducts } from "@/lib/store/current";
 
 export async function generateMetadata(): Promise<Metadata> {
   const store = await getCurrentStore();
   if (!store) return {};
   const brand = brandFor(store);
+  const draftOnly = await quickSetupDraftOnly(store.id);
   return {
     title: { absolute: `${store.name} | ${brand.eyebrow}` },
     description: store.tagline,
     alternates: { canonical: "/" },
     openGraph: { title: store.name, description: store.tagline, type: "website", siteName: store.name },
+    ...(draftOnly ? { robots: { index: false, follow: false } } : {}),
   };
 }
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ setup?: string }> }) {
+  const query = await searchParams;
   const store = await getCurrentStore();
   if (!store) {
     return (
@@ -30,6 +35,18 @@ export default async function HomePage() {
         <p>Set DATABASE_URL, run <code>npm run db:push</code> and <code>npm run db:seed</code>, then reload. The setup wizard on localhost is at /setup.</p>
         <p><Link href="/setup">Open setup</Link></p>
       </main>
+    );
+  }
+  const presentation = await readQuickSetupPresentation(store.id);
+  if (presentation) {
+    return (
+      <QuickStorefront
+        store={store}
+        presentation={presentation}
+        setup={query.setup === "1"}
+        basePath=""
+        preview={false}
+      />
     );
   }
   const brand = brandFor(store);

@@ -4,6 +4,7 @@ import { Beacon } from "@/components/beacon";
 import { Chrome } from "@/components/chrome";
 import { ProductCard } from "@/components/product-card";
 import { db } from "@/lib/db";
+import { listQuickDrafts } from "@/lib/quick-setup/present";
 import { getCurrentStore, visibleProducts } from "@/lib/store/current";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -24,6 +25,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   const collection = await db().collection.findUnique({ where: { storeId_slug: { storeId: store.id, slug } } });
   if (!collection) notFound();
   const products = await visibleProducts(store.id, slug);
+  const drafts = await listQuickDrafts(store.id, slug);
   return (
     <Chrome store={store}>
       <Beacon path={`/collections/${slug}`} />
@@ -36,6 +38,9 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
         <section className="grid" aria-label={collection.title}>
           {products.map((product) => (
             <ProductCard key={product.id} product={product} currency={store.currency} freeThresholdCents={store.freeShippingThresholdCents} />
+          ))}
+          {drafts.map((product) => (
+            <ProductCard key={product.id} product={product} currency={store.currency} freeThresholdCents={null} draft />
           ))}
         </section>
       </div>

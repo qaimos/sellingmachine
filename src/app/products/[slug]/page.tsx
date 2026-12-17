@@ -14,13 +14,19 @@ import { conversionConfigSchema } from "@/lib/modules/conversion/config";
 import { conversionIsActive, productConversionCopy, type PricingFees } from "@/lib/modules/conversion/pricing";
 import { getModuleSnapshot } from "@/lib/modules/state";
 import { addToCart } from "@/lib/storefront/actions";
+import { DraftProduct } from "@/components/draft-product";
+import { findQuickDraft, readQuickSetupPresentation } from "@/lib/quick-setup/present";
 import { getCurrentStore, visibleProduct, visibleProducts } from "@/lib/store/current";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const store = await getCurrentStore();
   const product = store ? await visibleProduct(store.id, slug) : null;
-  if (!product || !store) return { title: "Product" };
+  if (!product || !store) {
+    const draft = store ? await findQuickDraft(store.id, slug) : null;
+    if (draft) return { title: `Draft · ${draft.title}`, robots: { index: false, follow: false } };
+    return { title: "Product" };
+  }
   return {
     title: product.seoTitle,
     description: product.seoDescription,
@@ -41,7 +47,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const store = await getCurrentStore();
   if (!store) notFound();
   const product = await visibleProduct(store.id, slug);
-  if (!product) notFound();
+  if (!product) {
+    const draft = await findQuickDraft(store.id, slug);
+    if (draft) {
+      const presentation = await readQuickSetupPresentation(store.id);
+      return <DraftProduct store={store} product={draft} basePath="" countryName={presentation?.countryName || "your country"} />;
+    }
+    notFound();
+  }
   const brand = brandFor(store);
   const conversion = await getModuleSnapshot(store.id, "conversion").catch(() => null);
   const fees: PricingFees = {

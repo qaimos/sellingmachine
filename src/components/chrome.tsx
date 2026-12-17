@@ -6,12 +6,23 @@ import { brandFor } from "@/lib/brand";
 import { formatMoney } from "@/lib/money";
 import { SantaHat, Snowfall } from "@/components/holiday-decor";
 
+function shopHref(prefix: string, path: string): string {
+  if (!prefix) return path;
+  return path === "/" ? prefix : `${prefix}${path}`;
+}
+
 export async function Chrome({
   store,
   children,
+  prefix = "",
+  announce,
+  footerNote,
 }: {
   store: Store | null;
   children: React.ReactNode;
+  prefix?: string;
+  announce?: React.ReactNode;
+  footerNote?: string;
 }) {
   const collections = store ? await db().collection.findMany({ where: { storeId: store.id }, orderBy: { title: "asc" } }) : [];
   const cart = store ? await readCart() : { items: [] };
@@ -24,15 +35,17 @@ export async function Chrome({
       <a className="skip" href="#content">Skip to content</a>
       {store ? (
         <div className="announce">
-          <p>
-            {threshold ? <>Free US shipping on orders of {formatMoney(threshold, store.currency)}+ </> : null}
-            <span aria-hidden="true">·</span> Tracked delivery <span aria-hidden="true">·</span> Secure checkout by Stripe
-          </p>
+          {announce ? <p>{announce}</p> : (
+            <p>
+              {threshold ? <>Free US shipping on orders of {formatMoney(threshold, store.currency)}+ </> : null}
+              <span aria-hidden="true">·</span> Tracked delivery <span aria-hidden="true">·</span> Secure checkout by Stripe
+            </p>
+          )}
         </div>
       ) : null}
       <header className="masthead">
         <div className="wrap mast">
-          <Link className="mark" href="/" aria-label={`${store?.name ?? "Store"} home`}>
+          <Link className="mark" href={shopHref(prefix, "/")} aria-label={`${store?.name ?? "Store"} home`}>
             <i aria-hidden="true">
               {(store?.name ?? "S").slice(0, 1)}
               <SantaHat className="santa-hat-logo" />
@@ -41,7 +54,7 @@ export async function Chrome({
           </Link>
           <nav className="nav" aria-label="Shop">
             {collections.map((collection) => (
-              <Link key={collection.id} href={`/collections/${collection.slug}`}>
+              <Link key={collection.id} href={shopHref(prefix, `/collections/${collection.slug}`)}>
                 {collection.title}
               </Link>
             ))}
@@ -56,22 +69,22 @@ export async function Chrome({
         <div className="wrap footer-grid">
           <div>
             <p className="footer-name">{store?.name}</p>
-            <p className="muted small">{brand.eyebrow}. Ships to US addresses only.</p>
+            <p className="muted small">{footerNote ?? `${brand.eyebrow}. Ships to US addresses only.`}</p>
             {brand.operator ? <p className="muted small">{brand.operator}</p> : null}
             {store?.supportEmail ? <p className="small"><a href={`mailto:${store.supportEmail}`}>{store.supportEmail}</a></p> : null}
           </div>
           <div className="footer-links">
             <p className="footer-head">Shop</p>
             {collections.map((collection) => (
-              <Link key={collection.id} href={`/collections/${collection.slug}`}>{collection.title}</Link>
+              <Link key={collection.id} href={shopHref(prefix, `/collections/${collection.slug}`)}>{collection.title}</Link>
             ))}
           </div>
           <div className="footer-links">
             <p className="footer-head">Help</p>
-            <Link href="/policies/shipping">Shipping</Link>
-            <Link href="/policies/returns">Returns</Link>
-            <Link href="/policies/privacy">Privacy</Link>
-            <Link href="/policies/terms">Terms</Link>
+            <Link href={shopHref(prefix, "/policies/shipping")}>Shipping</Link>
+            <Link href={shopHref(prefix, "/policies/returns")}>Returns</Link>
+            <Link href={shopHref(prefix, "/policies/privacy")}>Privacy</Link>
+            <Link href={shopHref(prefix, "/policies/terms")}>Terms</Link>
           </div>
         </div>
         <div className="wrap footer-base">

@@ -32,6 +32,18 @@ You pay your domain, Stripe's fee on each sale, and hosting only if the Vercel f
 
 Shopify is a trademark of Shopify Inc. This project is not affiliated with, endorsed by, or sponsored by Shopify Inc.
 
+## Quick setup in 2 minutes
+
+Sign in to the admin, open **Quick setup** (`/admin/quick-setup`), and:
+
+1. **Connect a model.** Pick OpenRouter (or OpenAI or Anthropic) and paste your own API key. SellingMachine checks it with a models request, then stores it encrypted. The key is never shown again and is not written to the log.
+2. **Answer four questions.** What you sell, an optional shop name, the country and currency, and a look.
+3. **Open the draft.** You land on a browsable shop with starter copy, draft policies, and a handful of sample products. Samples are marked **Draft**, have no price, and stay out of checkout and the product feed until you set a price and publish them.
+
+Regenerate or start over from the same screen. Everything it wrote is editable in Admin. Quick setup only creates a new shop. It will not change Weekly Home Supply, Softly Home, or the Kiln & Co. demo. On a host that already has a shop, the draft opens on a preview address (`/shops/your-slug`) so the existing storefront stays as it is.
+
+The local env form at `/setup` is still localhost-only. Quick setup is the production path, and it requires the admin session. Details: [docs/quick-setup.md](docs/quick-setup.md).
+
 ## Connect AI. Boom, store live.
 
 **1. Deploy.** Click [**Deploy with Vercel**](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fqaimos%2Fsellingmachine&env=DATABASE_URL,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,ADMIN_PASSWORD,CRON_SECRET,EMAIL_FROM,RESEND_API_KEY,AI_API_KEY,CJ_API_KEY&project-name=sellingmachine&demo-title=SellingMachine&demo-description=Free%20open-source%20store) from [github.com/qaimos/sellingmachine](https://github.com/qaimos/sellingmachine), or run `npx create-sellingmachine`. Add Postgres and set `ADMIN_PASSWORD` plus `CRON_SECRET`. An empty database seeds the demo shop on first request.
@@ -95,7 +107,7 @@ npm run db:seed
 npm run dev
 ```
 
-The demo shop is http://localhost:3000. Admin is http://localhost:3000/admin. http://localhost:3000/setup writes `.env.local` on your machine only.
+The demo shop is http://localhost:3000. Admin is http://localhost:3000/admin. After you sign in, Quick setup is http://localhost:3000/admin/quick-setup. http://localhost:3000/setup writes `.env.local` on your machine only.
 
 `npx prisma migrate deploy` applies the committed migration on an empty production database. Every key is listed in [.env.example](.env.example). Nothing in this repo is a live secret. Point Stripe at `https://YOUR_DOMAIN/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`. Prefer a restricted Stripe key (`rk_`) with Checkout Sessions write access.
 

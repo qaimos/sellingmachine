@@ -51,6 +51,10 @@ The success page only reads the order. `src/lib/stripe/webhook.ts` verifies the 
 
 Order confirmation and shipping mail are HTML plus text, with `lang` and `dir`, one `h1`, and a real reply-to when `EMAIL_REPLY_TO` is set. Resend idempotency keys are `order-confirmation/{orderId}` and `shipping-update/{orderId}/{trackingNumber}`. If `RESEND_API_KEY` or `EMAIL_FROM` is missing, the send is skipped and the order still exists.
 
+## Quick setup
+
+`/admin/quick-setup` is an admin-only wizard. It checks an OpenRouter, OpenAI, or Anthropic key with a models request, encrypts it (AES-256-GCM, `SECRET_ENCRYPTION_KEY` or `ADMIN_PASSWORD`), and stores the ciphertext on a new store's `quick-setup` module row. The plaintext is not returned to the browser or written to the log. Generation writes draft products (`status: draft`, price `0`, `supplierConnector: quick-setup`) and starter policies. Drafts are excluded by `isVisible` and `visibleFeedItems`, and publishing a zero price is rejected. The wizard refuses `weekly-home-supply`, `softly-home`, `kiln`, and the live domains `weeklyhomesupply.com` and `shopsoftlyhome.com`. A host that already belongs to a store gets a preview at `/shops/[slug]` instead of a new domain binding. `/setup` is unchanged and still writes `.env.local` on a local dev server only.
+
 ## AI copy
 
 `generateProductCopy` calls an OpenAI-compatible `/chat/completions` endpoint (`AI_BASE_URL`, default OpenRouter). The system prompt forbids claims the catalog cannot prove. `screenCopy` rejects the result if it still contains them, and retries once. The template in `templateCopy` is the fallback when there is no key, and it goes through the same screen.

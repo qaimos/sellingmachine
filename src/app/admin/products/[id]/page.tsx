@@ -15,6 +15,7 @@ export default async function EditProductPage({ params, searchParams }: { params
       <h1>{product.title}</h1>
       {query.error ? <p className="notice">{query.error}</p> : null}
       {query.saved ? <p>Saved.</p> : null}
+      {product.status === "draft" ? <p className="notice">This is a sample. It stays off the shop and the product feed until you set a price and choose active.</p> : null}
       <form action={saveProduct} className="stack panel">
         <input type="hidden" name="id" value={product.id} />
         <label>Title <input name="title" defaultValue={product.title} /></label>
@@ -25,6 +26,7 @@ export default async function EditProductPage({ params, searchParams }: { params
         <label>
           Status
           <select name="status" defaultValue={product.status}>
+            <option value="draft">draft</option>
             <option value="active">active</option>
             <option value="hidden">hidden</option>
             <option value="retired">retired</option>

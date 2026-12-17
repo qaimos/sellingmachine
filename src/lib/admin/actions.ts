@@ -158,6 +158,18 @@ export async function saveProduct(formData: FormData) {
   const id = String(formData.get("id") || "");
   const product = await db().product.findFirst({ where: { id, storeId: store.id }, include: { variants: true } });
   if (!product) redirect("/admin/products");
+  const nextStatus = String(formData.get("status") || product.status);
+  if (
+    nextStatus === "active" &&
+    product.supplierConnector === "quick-setup" &&
+    product.variants.every((variant) => {
+      const price = Number(formData.get(`price-${variant.id}`));
+      const cents = Number.isInteger(price) ? price : variant.priceCents;
+      return cents <= 0;
+    })
+  ) {
+    redirect(`/admin/products/${id}?error=${encodeURIComponent("Set a price above zero before publishing this draft.")}`);
+  }
   await db().product.update({
     where: { id },
     data: {
@@ -166,7 +178,7 @@ export async function saveProduct(formData: FormData) {
       seoTitle: String(formData.get("seoTitle") || product.seoTitle),
       seoDescription: String(formData.get("seoDescription") || product.seoDescription),
       brand: String(formData.get("brand") || product.brand),
-      status: String(formData.get("status") || product.status),
+      status: nextStatus,
     },
   });
   for (const variant of product.variants) {

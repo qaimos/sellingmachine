@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Vote for the next features
+    url: https://github.com/qaimos/sellingmachine/discussions/8
+    about: Vote 👍 for the features you want built next, or suggest your own idea.
+  - name: Ask a question
+    url: https://github.com/qaimos/sellingmachine/discussions/categories/q-a
+    about: Setup and usage questions go in Discussions Q&A.
+  - name: Show your shop
+    url: https://github.com/qaimos/sellingmachine/discussions/categories/show-and-tell
+    about: Built a shop with SellingMachine? Show it to the community.

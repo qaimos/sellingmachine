@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in SellingMachine doesn't work as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. For setup questions, please use [Discussions Q&A](https://github.com/qaimos/sellingmachine/discussions/categories/q-a) instead.
+        Never paste API keys, passwords, database URLs or customer data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      description: The commit hash or version of SellingMachine you are running.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: e.g. Node 22, local Docker Postgres / Vercel + Neon
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove any secrets or personal data first.
+      render: shell

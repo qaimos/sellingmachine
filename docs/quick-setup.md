@@ -7,7 +7,7 @@ Quick setup takes a new SellingMachine shop from a signed-in admin to a browsabl
 1. Sign in at `/admin` with `ADMIN_PASSWORD`.
 2. Open `/admin/quick-setup`.
 3. Pick OpenRouter, OpenAI, or Anthropic and paste your API key. The server calls that provider's models endpoint. A rejected key is not stored. A valid key is encrypted and saved. The admin only sees that a key is configured.
-4. Describe the shop, optionally name it, pick a country and currency, and pick a look.
+4. Describe the shop, optionally name it, pick a country and currency, and pick a look. The look can be one of the four classic colour looks (Linen, Grove, Ink, Night market) or one of the six storefront designs (Atelier, Harbor, Orchard, Gallery, Bloom, Studio), which also set the fonts and corner styling. See [Storefront designs](../README.md#storefront-designs).
 5. Generate. You land on the draft storefront with a short checklist: real products and prices, Stripe, and a domain.
 
 Regenerate runs the questions again and replaces only the sample drafts. Start over clears the draft copy and the sample products and keeps the saved key. The key itself is replaced only by pasting a new one.

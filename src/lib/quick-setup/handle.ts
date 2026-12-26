@@ -279,6 +279,7 @@ export async function handleQuickSetup(input: {
     }
     await input.repo.updateStore(existing.store.id, applyPlanPatch(existing.store, planned.plan, binding, slug));
     await input.repo.replaceDrafts(existing.store.id, planned.plan);
+    await input.repo.saveTheme?.(existing.store.id, answers.answers.look);
     const config: QuickConfig = {
       ...existing.config,
       description: answers.answers.description,

@@ -4,6 +4,7 @@ import { matchStore } from "../host";
 import { readConfigJson } from "../modules/secrets";
 import { QUICK_SETUP_MODULE, parseQuickConfig, type QuickConfig } from "./config";
 import type { ShopPlan } from "./plan";
+import { saveQuickSetupTheme } from "../storefront/theme-store";
 
 export type StoreRow = {
   id: string;
@@ -35,6 +36,8 @@ export type QuickRepo = {
   updateStore(id: string, patch: Partial<Omit<StoreRow, "id">>): Promise<void>;
   replaceDrafts(storeId: string, plan: ShopPlan): Promise<void>;
   clearDrafts(storeId: string): Promise<void>;
+  /** Optional: record the design look chosen in Quick setup ("default" for classic looks). */
+  saveTheme?(storeId: string, look: string): Promise<void>;
 };
 
 const DRAFT_POLICIES = {
@@ -194,6 +197,9 @@ export function prismaQuickRepo(): QuickRepo {
       await client.product.deleteMany({
         where: { storeId, status: "draft", supplierConnector: "quick-setup" },
       });
+    },
+    async saveTheme(storeId, look) {
+      await saveQuickSetupTheme(storeId, look);
     },
   };
 }

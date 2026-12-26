@@ -3,6 +3,8 @@ import { createApiKey, createStore, pushFeed, saveSettings } from "@/lib/admin/a
 import { takeFlashedApiKey } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getAdminStore } from "@/lib/store/current";
+import { ThemePicker } from "@/components/theme-picker";
+import { readThemeChoiceId } from "@/lib/storefront/theme-store";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; message?: string }> }) {
   const query = await searchParams;
@@ -16,6 +18,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {query.saved ? <p>Saved.</p> : null}
       {query.message ? <p className="notice">{query.message}</p> : null}
       {flashed ? <p className="notice">New API key, shown once: <code>{flashed}</code></p> : null}
+      <ThemePicker
+        current={await readThemeChoiceId(store.id)}
+        colours={{ background: store.themeBackground, ink: store.themeInk, accent: store.themeAccent }}
+      />
       <form action={saveSettings} className="stack panel">
         <label>Name <input name="name" defaultValue={store.name} /></label>
         <label>Tagline <input name="tagline" defaultValue={store.tagline} /></label>

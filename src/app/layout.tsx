@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Outfit, IBM_Plex_Mono } from "next/font/google";
+import { Fraunces, Outfit, IBM_Plex_Mono, DM_Sans, Space_Grotesk, Libre_Baskerville, Lora } from "next/font/google";
 import Script from "next/script";
 import { ConsentBanner } from "@/components/consent-banner";
 import { analyticsPresentation } from "@/lib/modules/analytics/present";
@@ -10,6 +10,11 @@ import "./globals.css";
 const display = Fraunces({ subsets: ["latin"], variable: "--font-display", axes: ["SOFT", "WONK", "opsz"] });
 const body = Outfit({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
+// Extra families used only by optional storefront design presets.
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap", preload: false });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap", preload: false });
+const libreBaskerville = Libre_Baskerville({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-libre-baskerville", display: "swap", preload: false });
+const lora = Lora({ subsets: ["latin"], variable: "--font-lora", display: "swap", preload: false });
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body
-        className={`${display.variable} ${body.variable} ${mono.variable} brand-${brand.key}`}
+        className={`${display.variable} ${body.variable} ${mono.variable} ${dmSans.variable} ${spaceGrotesk.variable} ${libreBaskerville.variable} ${lora.variable} brand-${brand.key}`}
         style={{
           ["--paper" as string]: store?.themeBackground,
           ["--ink" as string]: store?.themeInk,

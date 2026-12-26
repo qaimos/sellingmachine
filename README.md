@@ -46,6 +46,24 @@ Regenerate or start over from the same screen. Everything it wrote is editable i
 
 The local env form at `/setup` is still localhost-only. Quick setup is the production path, and it requires the admin session. Details: [docs/quick-setup.md](docs/quick-setup.md).
 
+## Storefront designs
+
+Each store starts with its original styling: the three theme colours in **Admin → Settings** (Background, Ink, Accent) plus the built-in layout. You can switch to one of six ready-made designs. Each design sets a colour palette, a heading and body font pairing, and corner styling for cards and buttons:
+
+| Design | Palette | Type | Corners |
+| --- | --- | --- | --- |
+| **Atelier** | Warm cream, espresso ink, burgundy accent | Fraunces headings, Outfit body | Soft, pill buttons |
+| **Harbor** | Cool grey, slate ink, deep teal accent | Space Grotesk headings, DM Sans body | Slightly rounded, squared buttons |
+| **Orchard** | Soft sage, forest ink, leaf green accent | Lora headings, DM Sans body | Rounded, pill buttons |
+| **Gallery** | Near-white, black ink, monochrome accent | Libre Baskerville headings, Outfit body | Sharp, square buttons |
+| **Bloom** | Blush paper, plum ink, rose accent | Fraunces headings, Outfit body | Rounded, pill buttons |
+| **Studio** | Warm stone, charcoal ink, burnt orange accent | Space Grotesk headings, DM Sans body | Compact, squared buttons |
+
+- **Admin → Settings → Storefront design** shows a swatch for each design. Choose one and click **Apply design**. Applying a design also sets the store's Background, Ink and Accent colours to that palette. **Store default** returns to the original styling and restores the colours from before a design was applied.
+- **Quick setup** offers the same six designs next to the four classic colour looks (Linen, Grove, Ink, Night market). The classic looks still only change colours.
+- Existing stores keep their current appearance until an owner picks a design. The choice is saved in the existing module table, so no database migration is needed.
+- The "Built by qaimos.co.uk" footer credit shows on every design (unless `SHOW_BUILT_BY=false`).
+
 ## Connect AI. Boom, store live.
 
 **1. Deploy.** Click [**Deploy with Vercel**](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fqaimos%2Fsellingmachine&env=DATABASE_URL,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,ADMIN_PASSWORD,CRON_SECRET,EMAIL_FROM,RESEND_API_KEY,AI_API_KEY,CJ_API_KEY&project-name=sellingmachine&demo-title=SellingMachine&demo-description=Free%20open-source%20store) from [github.com/qaimos/sellingmachine](https://github.com/qaimos/sellingmachine), or run `npx create-sellingmachine`. Add Postgres and set `ADMIN_PASSWORD` plus `CRON_SECRET`. An empty database seeds the demo shop on first request.

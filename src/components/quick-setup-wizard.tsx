@@ -182,7 +182,17 @@ export function QuickSetupWizard({ initial }: { initial: QuickPublicState }) {
                 <legend>Look and feel</legend>
                 {LOOKS.map((item) => (
                   <button key={item.id} type="button" className={look === item.id ? "on" : ""} aria-pressed={look === item.id} onClick={() => setLook(item.id)}>
-                    <span className="swatch" style={{ background: item.background, color: item.ink, borderColor: item.accent }}>
+                    <span
+                      className="swatch"
+                      style={{
+                        background: item.background,
+                        color: item.ink,
+                        borderColor: item.accent,
+                        ...(item.displayFont ? { fontFamily: item.displayFont } : {}),
+                        ...(item.radius ? { borderRadius: item.radius } : {}),
+                      }}
+                    >
+                      {item.design ? <em aria-hidden="true" style={{ background: item.accent, borderRadius: item.buttonRadius }} /> : null}
                       <i style={{ background: item.accent }} />
                       Aa
                     </span>

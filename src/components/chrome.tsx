@@ -6,6 +6,8 @@ import { brandFor } from "@/lib/brand";
 import { formatMoney } from "@/lib/money";
 import { SantaHat, Snowfall } from "@/components/holiday-decor";
 import { BUILT_BY_URL, showBuiltBy } from "@/lib/built-by";
+import { readStorefrontTheme } from "@/lib/storefront/theme-store";
+import { themeClass, themeStyle } from "@/lib/storefront/themes";
 
 function shopHref(prefix: string, path: string): string {
   if (!prefix) return path;
@@ -29,8 +31,9 @@ export async function Chrome({
   const cart = store ? await readCart() : { items: [] };
   const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
   const brand = brandFor(store);
+  const theme = store ? await readStorefrontTheme(store.id) : null;
   const threshold = store?.freeShippingThresholdCents;
-  return (
+  const content = (
     <>
       {store ? <Snowfall /> : null}
       <a className="skip" href="#content">Skip to content</a>
@@ -96,5 +99,12 @@ export async function Chrome({
         </div>
       </footer>
     </>
+  );
+  // Stores without a chosen design render exactly the same markup as before.
+  if (!theme) return content;
+  return (
+    <div className={themeClass(theme)} style={themeStyle(theme) as React.CSSProperties}>
+      {content}
+    </div>
   );
 }

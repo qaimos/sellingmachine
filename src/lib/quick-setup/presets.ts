@@ -1,3 +1,5 @@
+import { FONT_STACKS, STOREFRONT_THEMES } from "../storefront/themes";
+
 export type LookPreset = {
   id: string;
   name: string;
@@ -5,9 +7,14 @@ export type LookPreset = {
   background: string;
   ink: string;
   accent: string;
+  /** Design looks also set typography and surface styling. Classic looks only set colours. */
+  design?: boolean;
+  displayFont?: string;
+  radius?: string;
+  buttonRadius?: string;
 };
 
-export const LOOKS: LookPreset[] = [
+const CLASSIC_LOOKS: LookPreset[] = [
   {
     id: "linen",
     name: "Linen",
@@ -41,6 +48,22 @@ export const LOOKS: LookPreset[] = [
     accent: "#c2410c",
   },
 ];
+
+/** Design presets offered next to the four classic colour looks. */
+export const DESIGN_LOOKS: LookPreset[] = STOREFRONT_THEMES.map((theme) => ({
+  id: theme.id,
+  name: theme.name,
+  note: theme.note,
+  background: theme.background,
+  ink: theme.ink,
+  accent: theme.accent,
+  design: true,
+  displayFont: FONT_STACKS[theme.display],
+  radius: theme.radius,
+  buttonRadius: theme.buttonRadius,
+}));
+
+export const LOOKS: LookPreset[] = [...CLASSIC_LOOKS, ...DESIGN_LOOKS];
 
 export function lookById(id: string): LookPreset | null {
   return LOOKS.find((look) => look.id === id) ?? null;

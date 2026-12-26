@@ -293,3 +293,40 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line
 .built-by a, .admin-built-by a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .built-by a:hover, .admin-built-by a:hover { color: var(--accent); }
 .admin-built-by { border-top: 1px solid #3a332c; color: #c9b99f; margin-top: 32px; padding: 14px 0 24px; text-align: center; }
+
+/* Storefront design presets (Admin → Settings, Quick setup). Applied only when a store chose a design. */
+.sf-theme {
+  background: var(--paper); color: var(--ink); min-height: 100vh;
+  font-family: var(--sf-body, var(--font-body), "Avenir Next", system-ui, sans-serif);
+}
+.sf-theme h1, .sf-theme h2, .sf-theme h3 { font-weight: var(--sf-heading-weight, 600); }
+.sf-theme .card h3, .sf-theme .desc h2 { font-family: var(--sf-body, var(--font-body), system-ui, sans-serif); font-weight: 600; }
+.sf-theme .btn, .sf-theme button.btn { border-radius: var(--btn-radius, 999px); }
+.sf-theme .hero-tile, .sf-theme .gallery-main, .sf-theme .buybox, .sf-theme .summary { border-radius: calc(var(--radius) + 4px); }
+.sf-theme .mark i { border-radius: min(var(--radius), 12px); }
+.sf-theme-gallery .kicker { letter-spacing: 0.18em; }
+.sf-theme-gallery h1, .sf-theme-gallery h2 { letter-spacing: -0.01em; }
+.sf-theme-harbor h1, .sf-theme-studio h1, .sf-theme-harbor h2, .sf-theme-studio h2 { letter-spacing: -0.035em; }
+
+/* Design picker swatches in Admin → Settings */
+.theme-picker { display: grid; gap: 12px; }
+.theme-picker h2 { font-size: 1.3rem; }
+.theme-picker > p { margin: 0; }
+.theme-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.theme-swatches label {
+  position: relative; display: grid; gap: 4px; align-content: start; cursor: pointer;
+  border: 1.5px solid #3a332c; border-radius: 12px; padding: 10px; background: #1c1916;
+}
+.theme-swatches label.on { border-color: #d8431a; box-shadow: inset 0 0 0 1px #d8431a; }
+.theme-swatches input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.theme-swatches label:has(input:focus-visible) { outline: 2px solid #d8431a; outline-offset: 2px; }
+.theme-swatches small { color: #c9b99f; font-weight: 400; }
+.theme-swatch {
+  height: 64px; border: 1px solid; border-radius: 10px; padding: 8px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; font-size: 1.3rem;
+}
+.theme-swatch i { display: block; width: 34px; height: 16px; }
+.theme-swatch b { width: 16px; height: 16px; border-radius: 99px; display: block; }
+.theme-current { font-size: 0.8rem; color: #f0c9a8; }
+.qs-looks .swatch em { width: 30px; height: 12px; display: block; align-self: center; margin-right: auto; margin-left: 6px; order: 2; }
+.qs-looks .swatch i { order: 3; }

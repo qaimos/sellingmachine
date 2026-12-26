@@ -16,6 +16,8 @@ import { emailOrder } from "../orders/commit";
 import { getAdminStore, shipTo } from "../store/current";
 import { headers } from "next/headers";
 import { requestOrigin } from "../host";
+import { applyThemeChoice } from "../storefront/theme-store";
+import { isThemeChoice } from "../storefront/themes";
 
 async function requireStore() {
   const store = await getAdminStore();
@@ -99,6 +101,14 @@ export async function saveSettings(formData: FormData) {
       policyTerms: String(formData.get("policyTerms") || store.policyTerms),
     },
   });
+  redirect("/admin/settings?saved=1");
+}
+
+export async function applyStorefrontTheme(formData: FormData) {
+  const store = await requireStore();
+  const choice = String(formData.get("theme") || "");
+  if (!isThemeChoice(choice)) redirect("/admin/settings?message=Pick+a+storefront+design.");
+  await applyThemeChoice(store, choice);
   redirect("/admin/settings?saved=1");
 }
 

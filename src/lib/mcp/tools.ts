@@ -21,6 +21,7 @@ export const MCP_TOOLS = [
   { name: "import_cj_product", description: "Import a CJ Dropshipping product by product id. The retail price is raised to the profit floor when needed.", inputSchema: { type: "object", properties: { cjProductId: { type: "string" } }, required: ["cjProductId"] } },
   { name: "list_suppliers", description: "List all registered supplier connectors (CJ, AliExpress, Printful, Printify, Gelato, manual, example).", inputSchema: { type: "object", properties: {} } },
   { name: "import_supplier_product", description: "Import a product from any registered supplier connector (cj, aliexpress, printful, printify, gelato, example). The retail price is raised to the profit floor when needed.", inputSchema: { type: "object", properties: { connectorId: { type: "string" }, externalId: { type: "string" } }, required: ["connectorId", "externalId"] } },
+  { name: "create_pod_tshirt", description: "Create a print-on-demand T-shirt product from Printful, Printify or Gelato. Give supplier (printful|printify|gelato), blankId (Printful catalog product id, Printify blueprintId or blueprintId:printProviderId, or Gelato style key from the studio), and a design: either designId (a prebuilt studio design such as good-vibes-only, stay-wild, coffee-first) or designUrl (public https PNG). Optional: tone (auto|light|dark; auto picks light ink for dark shirts and dark ink for light shirts), placement (front|back), colors and sizes (arrays of names; omit for all), priceCents (raised to the profit floor if lower; omit for the suggested price), title, status (draft|active, default draft).", inputSchema: { type: "object", properties: { supplier: { type: "string" }, blankId: { type: "string" }, designId: { type: "string" }, designUrl: { type: "string" }, tone: { type: "string" }, placement: { type: "string" }, colors: { type: "array", items: { type: "string" } }, sizes: { type: "array", items: { type: "string" } }, priceCents: { type: "integer" }, title: { type: "string" }, description: { type: "string" }, status: { type: "string" } }, required: ["supplier", "blankId"] } },
   { name: "sync_stock", description: "Refresh supplier stock and cost. Out-of-stock products are hidden when that guardrail is on.", inputSchema: { type: "object", properties: {} } },
   { name: "list_orders", description: "List recent orders.", inputSchema: { type: "object", properties: { limit: { type: "integer" } } } },
   { name: "get_order", description: "Read one order, including payment status and tracking.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
@@ -78,6 +79,7 @@ export type ToolContext = {
   rejectSuggestion(id: string): Promise<{ ok: boolean; error?: string }>;
   importCj(cjProductId: string): Promise<ProductView>;
   importSupplierProduct?(connectorId: string, externalId: string): Promise<ProductView>;
+  createPodTshirt?(input: Record<string, unknown>): Promise<unknown>;
   syncStock(): Promise<{ updated: number; hidden: number }>;
   analyticsSummary(): Promise<unknown>;
   profitReport(): Promise<unknown>;
@@ -120,6 +122,16 @@ export async function callTool(name: string, args: Record<string, unknown>, ctx:
       if (ctx.importSupplierProduct) return ok(await ctx.importSupplierProduct(connectorId, externalId));
       if (connectorId === "cj") return ok(await ctx.importCj(externalId));
       return fail("Supplier product import is not available in this context.");
+    }
+    case "create_pod_tshirt": {
+      if (!ctx.createPodTshirt) return fail("T-shirt creation is not available in this context.");
+      if (typeof args.supplier !== "string" || typeof args.blankId !== "string") return fail("supplier and blankId are required.");
+      if (typeof args.designId !== "string" && typeof args.designUrl !== "string") return fail("Provide designId (a prebuilt studio design) or designUrl (a public https PNG).");
+      try {
+        return ok(await ctx.createPodTshirt(args));
+      } catch (error) {
+        return fail(error instanceof Error ? error.message : "T-shirt creation failed.");
+      }
     }
     case "sync_stock":
       return ok(await ctx.syncStock());

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="4500" height="5400" viewBox="0 0 4500 5400">
+<path d="M400 3300 L1500 1500 L2050 2300 L2700 1200 L4100 3300 Z" fill="none" stroke="#f7f1e3" stroke-width="70" stroke-linejoin="round"/><path d="M1180 2020 L1500 1500 L1810 2010 L1660 1900 L1500 2060 L1350 1900 Z" fill="#f7f1e3"/><path d="M2420 1660 L2700 1200 L2980 1660 L2840 1560 L2700 1700 L2560 1560 Z" fill="#f7f1e3"/><circle cx="3450" cy="1150" r="330" fill="#ffd166"/><path d="M400 3500 Q1150 3300 1900 3500 T3400 3500 T4900 3500" fill="none" stroke="#6fd3c7" stroke-width="60"/><text x="2250" y="4400" text-anchor="middle" font-family="Bebas Neue" font-size="900" fill="#f7f1e3" letter-spacing="60">STAY WILD</text><text x="2250" y="4800" text-anchor="middle" font-family="Caveat" font-size="300" fill="#ff7a4d">go where you feel most alive</text>
+</svg>

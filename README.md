@@ -142,6 +142,22 @@ SellingMachine ships with CJ Dropshipping plus four additional free-to-connect s
 - **Printify (Print-on-Demand)** (`supplier-printify`) — Free for up to 5 stores. Generate a Personal Access Token under **Account → Connections** in Printify and note your Shop ID, then enable **Printify** in Admin → Modules (or set `PRINTIFY_API_TOKEN` and `PRINTIFY_SHOP_ID`). Import catalog blueprints as `blueprintId` or `blueprintId:printProviderId` (and set `printFileUrl`), or import existing shop products as `shop:productId`.
 - **Gelato (Print-on-Demand)** (`supplier-gelato`) — Free to connect; pay only per order with global local fulfillment. Create an API key in the [Gelato Dashboard](https://dashboard.gelato.com/developer), enable **Gelato** in Admin → Modules (or set `GELATO_API_KEY`), import by `productUid`, and attach a `printFileUrl`. Orders default to `draft` until you switch `orderType` to `order`.
 
+## Selling T-shirts
+
+**Admin → T-shirt studio** (`/admin/studio`) turns a print-on-demand blank into a T-shirt listing:
+
+1. Pick the store and a supplier. Only enabled **Printful**, **Printify** and **Gelato** modules are offered; enable one and add its key in **Admin → Modules** first.
+2. Pick a blank T-shirt from that supplier's catalog. Search by name or model; popular blanks such as Bella+Canvas 3001 and Gildan 64000 are listed first when the supplier catalog has them.
+3. Choose a design from the gallery of 12 prebuilt designs, or paste a public `https://` URL to your own PNG. Each prebuilt design ships as a print-ready transparent 4500×5400 PNG in a light-ink version (for dark shirts) and a dark-ink version (for light shirts), generated from the SVG sources in `public/studio/designs/` by `node scripts/make-studio-designs.mjs`. A PNG picked from your computer is shown in the preview only, because SellingMachine has no upload storage; host it and paste its URL to publish it.
+4. Choose front or back print, and the colours and sizes to sell. The artwork version is picked automatically from each shirt colour (light ink on dark shirts, dark ink on light shirts) and can be overridden.
+5. Check the live preview (design over a tee silhouette in the shirt colour), or click **Get supplier mockup** for Printful or Printify mockups.
+6. Review supplier cost, shipping estimate, profit floor and suggested price for every variant. You can edit prices, but never below the store's profit floor.
+7. Publish as a draft or an active product. The product stores the supplier, blank id, variant ids, print file and placement, costs and images.
+
+AI agents can do the same with the MCP tool `create_pod_tshirt` (supplier, blankId, `designId` or `designUrl`, placement, colours, sizes, optional priceCents, tone and status). Prebuilt design ids: `good-vibes-only`, `stay-wild`, `coffee-first`, `retro-sunset`, `plant-lover`, `adventure-awaits`, `ocean-dreams`, `keep-going`, `night-owl`, `bloom-where-planted`, `weekend-mode`, `less-rush-more-calm`.
+
+Prebuilt designs are served from your shop, so the shop must be publicly reachable over HTTPS for the supplier to download the print file. Paid orders sent to Printful, Printify and Gelato now include the saved print file and placement, and use the supplier keys saved in Admin → Modules.
+
 ## Community
 
 **Why pay for Shopify when you can own a better shop for free?** SellingMachine is free and MIT-licensed, and you can run it anywhere. There's no monthly platform fee and no platform transaction fee, and you own the code and your data. Your shop, your data, your rules: you're always in control.

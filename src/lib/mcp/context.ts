@@ -4,6 +4,7 @@ import { hashApiKey } from "../auth";
 import { db } from "../db";
 import { importSupplierProduct } from "../catalog/import";
 import { syncStoreStock } from "../jobs/run";
+import { publishPodTshirt } from "../studio/publish";
 import { topPageViewCountries } from "../analytics/summary";
 import { applySuggestion, rejectSuggestion } from "../suggestions/apply";
 import { shipTo } from "../store/current";
@@ -162,6 +163,40 @@ export async function contextForApiKey(token: string): Promise<ToolContext | nul
     async importCj(cjProductId) {
       const created = await importSupplierProduct(store.id, "cj", cjProductId);
       return (await toView(created.id))!;
+    },
+    async createPodTshirt(input) {
+      const list = (value: unknown) => (Array.isArray(value) ? value.map(String) : typeof value === "string" && value.trim() ? value.split(",") : null);
+      const { product, plan } = await publishPodTshirt(store.id, {
+        supplier: String(input.supplier || ""),
+        blankId: String(input.blankId || ""),
+        designId: typeof input.designId === "string" ? input.designId : null,
+        designUrl: typeof input.designUrl === "string" ? input.designUrl : null,
+        tone: typeof input.tone === "string" ? input.tone : null,
+        placement: typeof input.placement === "string" ? input.placement : null,
+        colors: list(input.colors),
+        sizes: list(input.sizes),
+        priceCents: typeof input.priceCents === "number" ? input.priceCents : null,
+        title: typeof input.title === "string" ? input.title : null,
+        description: typeof input.description === "string" ? input.description : null,
+        status: typeof input.status === "string" ? input.status : "draft",
+      });
+      return {
+        id: product.id,
+        slug: product.slug,
+        title: product.title,
+        status: product.status,
+        supplier: plan.supplier,
+        placement: plan.placement,
+        warnings: plan.warnings,
+        variants: product.variants.map((variant) => ({
+          sku: variant.sku,
+          title: variant.title,
+          priceCents: variant.priceCents,
+          costCents: variant.costCents,
+          supplierVid: variant.supplierVid,
+          printFileUrl: variant.printFileUrl,
+        })),
+      };
     },
     async importSupplierProduct(connectorId, externalId) {
       const created = await importSupplierProduct(store.id, connectorId, externalId);

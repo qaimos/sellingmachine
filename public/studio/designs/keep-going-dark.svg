@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="4500" height="5400" viewBox="0 0 4500 5400">
+<rect x="350" y="1300" width="3800" height="2500" rx="80" fill="none" stroke="#1d1b18" stroke-width="80"/><text x="2250" y="2450" text-anchor="middle" font-family="Anton" font-size="1150" fill="#1d1b18" letter-spacing="30">KEEP</text><text x="2250" y="3600" text-anchor="middle" font-family="Anton" font-size="1150" fill="#d8431a" letter-spacing="30">GOING</text><path d="M900 4300 H3300" stroke="#1d1b18" stroke-width="60"/><polygon points="3300,4150 3600,4300 3300,4450" fill="#1d1b18"/><text x="2250" y="4900" text-anchor="middle" font-family="Caveat" font-size="340" fill="#1d1b18">one step at a time</text>
+</svg>

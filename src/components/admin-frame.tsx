@@ -20,6 +20,7 @@ export async function AdminFrame({ children }: { children: React.ReactNode }) {
           </Link>
           <nav className="nav">
             <Link href="/admin/products">Products</Link>
+            <Link href="/admin/studio">T-shirt studio</Link>
             <Link href="/admin/orders">Orders</Link>
             <Link href="/admin/suggestions">Queue</Link>
             <Link href="/admin/analytics">Analytics</Link>

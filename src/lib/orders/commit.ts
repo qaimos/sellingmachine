@@ -173,9 +173,21 @@ export async function pushOrder(orderId: string): Promise<void> {
           email: order.email,
           address: address_,
           fromCountryCode: from,
-          items: groupItems.map((item) => ({ supplierVid: item.supplierVid || undefined, sku: item.sku, quantity: item.quantity })),
+          items: groupItems.map((item) => {
+            const variant = variants.find((candidate) => candidate.id === item.variantId);
+            return {
+              supplierVid: item.supplierVid || undefined,
+              supplierProductId: variant?.product.supplierProductId || undefined,
+              sku: item.sku,
+              quantity: item.quantity,
+              title: item.title,
+              // Print-on-demand suppliers need the artwork and placement saved by the T-shirt studio.
+              printFileUrl: variant?.printFileUrl || variant?.product.printFileUrl || undefined,
+              printPlacement: variant?.product.printPlacement || undefined,
+            };
+          }),
         },
-        { env: process.env, shipToCountry: address.country || "US" },
+        { env: await supplierEnvForStore(order.storeId, order.supplierConnector), shipToCountry: address.country || "US" },
       );
       ids.push(result.supplierOrderId);
     }

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "good-vibes-only",
+    "title": "Good Vibes Only",
+    "style": "Retro typography"
+  },
+  {
+    "id": "stay-wild",
+    "title": "Stay Wild",
+    "style": "Line illustration"
+  },
+  {
+    "id": "coffee-first",
+    "title": "Coffee First",
+    "style": "Simple illustration"
+  },
+  {
+    "id": "retro-sunset",
+    "title": "Retro Sunset",
+    "style": "Retro geometric"
+  },
+  {
+    "id": "plant-lover",
+    "title": "Plant Lover",
+    "style": "Simple illustration"
+  },
+  {
+    "id": "adventure-awaits",
+    "title": "Adventure Awaits",
+    "style": "Geometric"
+  },
+  {
+    "id": "ocean-dreams",
+    "title": "Ocean Dreams",
+    "style": "Line illustration"
+  },
+  {
+    "id": "keep-going",
+    "title": "Keep Going",
+    "style": "Bold typography"
+  },
+  {
+    "id": "night-owl",
+    "title": "Night Owl",
+    "style": "Geometric illustration"
+  },
+  {
+    "id": "bloom-where-planted",
+    "title": "Bloom Where You Are Planted",
+    "style": "Geometric floral"
+  },
+  {
+    "id": "weekend-mode",
+    "title": "Weekend Mode",
+    "style": "Retro badge"
+  },
+  {
+    "id": "less-rush-more-calm",
+    "title": "Less Rush, More Calm",
+    "style": "Minimal typography"
+  }
+]

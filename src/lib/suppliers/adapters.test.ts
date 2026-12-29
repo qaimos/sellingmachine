@@ -3,7 +3,7 @@ import { createCjAdapter } from "./cj-adapter";
 import { buildManualFulfillment, createManualAdapter } from "./manual";
 import { createAliExpressAdapter } from "./aliexpress";
 import { getAdapter, listAdapters } from "./adapters";
-import { getConnector } from "./registry";
+import { getConnector, listConnectors } from "./registry";
 import { chooseCjOrigin } from "./warehouse";
 
 const order = {
@@ -64,13 +64,14 @@ describe("supplier adapters", () => {
     await expect(createManualAdapter().getProduct("x", { env: {} })).rejects.toThrow(/does not import/);
   });
 
-  it("registers AliExpress without calling checkout code", async () => {
-    expect(listAdapters().map((adapter) => adapter.id)).toEqual(["cj", "manual", "aliexpress"]);
-    expect(getAdapter("aliexpress").name).toBe("AliExpress");
-    await expect(createAliExpressAdapter().createOrder(order, { env: {} })).rejects.toThrow(/not implemented/);
-    expect(await createAliExpressAdapter().getOrderStatus("AE-1", { env: {} })).toEqual({ status: "not_implemented" });
-    expect(getConnector("manual").id).toBe("manual");
-    expect(getConnector("aliexpress").id).toBe("aliexpress");
+  it("registers CJ, manual, AliExpress, Printful, Printify, and Gelato in adapters and connectors", async () => {
+    expect(listAdapters().map((adapter) => adapter.id)).toEqual(["cj", "manual", "aliexpress", "printful", "printify", "gelato"]);
+    expect(listConnectors().map((c) => c.id)).toEqual(["cj", "example", "manual", "aliexpress", "printful", "printify", "gelato"]);
+    expect(getAdapter("aliexpress").name).toBe("AliExpress Dropshipping");
+    expect(getConnector("printful").id).toBe("printful");
+    expect(getConnector("printify").id).toBe("printify");
+    expect(getConnector("gelato").id).toBe("gelato");
+    await expect(createAliExpressAdapter().createOrder(order, { env: {} })).rejects.toThrow(/ALIEXPRESS_APP_KEY/);
   });
 });
 

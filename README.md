@@ -133,6 +133,15 @@ The demo shop is http://localhost:3000. Admin is http://localhost:3000/admin. Af
 
 `npm test` and `npm run build` are the checks that matter.
 
+## Supplier connectors
+
+SellingMachine ships with CJ Dropshipping plus four additional free-to-connect supplier modules (all off by default). Configure credentials either per store under **Admin → Modules** (secrets are stored masked and never echoed back) or via environment variables in [`.env.example`](.env.example). Every connector calculates landed cost (item cost + shipping quote) so SellingMachine's profit-floor guardrails apply automatically.
+
+- **AliExpress Dropshipping** (`supplier-aliexpress`) — Free once AliExpress approves your **Drop Shipping** app on the [AliExpress Open Platform](https://open.aliexpress.com). Request Dropshipping / Order API permissions during app audit, then enter your App Key, App Secret, and OAuth Access/Refresh tokens (or set `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_ACCESS_TOKEN`, `ALIEXPRESS_REFRESH_TOKEN`). Requests use HMAC-SHA256 signing against `https://api-sg.aliexpress.com/sync`.
+- **Printful (Print-on-Demand)** (`supplier-printful`) — Free with no monthly fee; pay only per fulfilled order. Create a Private Token in the [Printful Developer Portal](https://developers.printful.com/), enable **Printful** in Admin → Modules (or set `PRINTFUL_API_TOKEN` and optional `PRINTFUL_STORE_ID`), and attach a `printFileUrl` on each POD product or variant. Orders default to draft unless `autoConfirm` is enabled.
+- **Printify (Print-on-Demand)** (`supplier-printify`) — Free for up to 5 stores. Generate a Personal Access Token under **Account → Connections** in Printify and note your Shop ID, then enable **Printify** in Admin → Modules (or set `PRINTIFY_API_TOKEN` and `PRINTIFY_SHOP_ID`). Import catalog blueprints as `blueprintId` or `blueprintId:printProviderId` (and set `printFileUrl`), or import existing shop products as `shop:productId`.
+- **Gelato (Print-on-Demand)** (`supplier-gelato`) — Free to connect; pay only per order with global local fulfillment. Create an API key in the [Gelato Dashboard](https://dashboard.gelato.com/developer), enable **Gelato** in Admin → Modules (or set `GELATO_API_KEY`), import by `productUid`, and attach a `printFileUrl`. Orders default to `draft` until you switch `orderType` to `order`.
+
 ## Community
 
 **Why pay for Shopify when you can own a better shop for free?** SellingMachine is free and MIT-licensed, and you can run it anywhere. There's no monthly platform fee and no platform transaction fee, and you own the code and your data. Your shop, your data, your rules: you're always in control.

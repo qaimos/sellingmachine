@@ -23,6 +23,8 @@ export default async function EditProductPage({ params, searchParams }: { params
         <label>SEO title <input name="seoTitle" defaultValue={product.seoTitle} /></label>
         <label>SEO description <textarea name="seoDescription" defaultValue={product.seoDescription} /></label>
         <label>Brand <input name="brand" defaultValue={product.brand} /></label>
+        <label>Print file URL (POD artwork) <input name="printFileUrl" defaultValue={product.printFileUrl ?? ""} placeholder="https://... (required for Printful, Printify blueprint, and Gelato orders)" /></label>
+        <label>Print placement (optional) <input name="printPlacement" defaultValue={product.printPlacement ?? ""} placeholder="default or front" /></label>
         <label>
           Status
           <select name="status" defaultValue={product.status}>
@@ -38,6 +40,7 @@ export default async function EditProductPage({ params, searchParams }: { params
             <label>Price cents <input name={`price-${variant.id}`} type="number" defaultValue={variant.priceCents} /></label>
             <label>Landed cost cents <input name={`cost-${variant.id}`} type="number" defaultValue={variant.costCents} /></label>
             <label>Stock <input name={`stock-${variant.id}`} type="number" defaultValue={variant.stock} /></label>
+            <label>Variant print file URL override <input name={`printFileUrl-${variant.id}`} defaultValue={variant.printFileUrl ?? ""} placeholder="Optional override" /></label>
           </fieldset>
         ))}
         <button className="btn" type="submit">Save</button>

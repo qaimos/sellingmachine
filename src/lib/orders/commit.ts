@@ -5,6 +5,7 @@ import { fromAddress, sendTransactional } from "../email/send";
 import { buildManualFulfillment } from "../suppliers/manual";
 import { suppliersConfigSchema } from "../modules/suppliers/config";
 import { getModuleSnapshot } from "../modules/state";
+import { supplierEnvForStore } from "../suppliers/context";
 import { getConnector } from "../suppliers/registry";
 import type { FulfillmentDeps, PaidSession } from "../stripe/fulfill";
 import { db } from "../db";

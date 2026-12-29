@@ -163,6 +163,10 @@ export async function contextForApiKey(token: string): Promise<ToolContext | nul
       const created = await importSupplierProduct(store.id, "cj", cjProductId);
       return (await toView(created.id))!;
     },
+    async importSupplierProduct(connectorId, externalId) {
+      const created = await importSupplierProduct(store.id, connectorId, externalId);
+      return (await toView(created.id))!;
+    },
     async syncStock() {
       return syncStoreStock(store.id);
     },

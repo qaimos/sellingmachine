@@ -1,6 +1,7 @@
 import { planImprovements, withoutExisting, type LoopProduct } from "../loop/improve";
 import { minimumPriceCents } from "../profit";
 import { db } from "../db";
+import { supplierEnvForStore } from "../suppliers/context";
 import { getConnector } from "../suppliers/registry";
 import { emailOrder, pushOrder } from "../orders/commit";
 import { shipTo } from "../store/current";
@@ -97,7 +98,8 @@ export async function runTrackingSync(origin: string): Promise<{ tracking: numbe
   for (const order of waiting) {
     if (!order.supplierConnector || !order.supplierOrderId) continue;
     try {
-      const info = await getConnector(order.supplierConnector).pullTracking(order.supplierOrderId, { env: process.env });
+      const env = await supplierEnvForStore(order.storeId, order.supplierConnector);
+      const info = await getConnector(order.supplierConnector).pullTracking(order.supplierOrderId, { env });
       if (!info?.trackingNumber) continue;
       await db().order.update({
         where: { id: order.id },
@@ -143,7 +145,8 @@ export async function syncStoreStock(storeId: string): Promise<{ updated: number
     const vids = group.flatMap((product) => product.variants.map((variant) => variant.supplierVid).filter((id): id is string => Boolean(id)));
     if (!vids.length) continue;
     const connector = getConnector(connectorId);
-    const ctx = { env: process.env, shipToCountry: shipTo(store)[0] || "US" };
+    const env = await supplierEnvForStore(storeId, connectorId);
+    const ctx = { env, shipToCountry: shipTo(store)[0] || "US" };
     const stocks = await connector.syncStock(vids, ctx);
     const costs = await connector.syncCost(vids, ctx);
     const stockByVid = new Map(stocks.map((row) => [row.externalVariantId, row]));

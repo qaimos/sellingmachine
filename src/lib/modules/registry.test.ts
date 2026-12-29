@@ -6,17 +6,24 @@ import { mergeSecretConfig, publicConfig, scrubSecrets } from "./secrets";
 import { googleConfigFromForm } from "./forms";
 
 describe("module registry", () => {
-  it("registers the five first-party modules", () => {
+  it("registers all first-party modules including off-by-default supplier connectors", () => {
     expect(listModules().map((module) => module.id)).toEqual([
       "google-merchant",
       "social-feeds",
       "conversion",
       "analytics-compliance",
       "suppliers",
+      "supplier-aliexpress",
+      "supplier-printful",
+      "supplier-printify",
+      "supplier-gelato",
     ]);
     for (const module of listModules()) {
       expect(module.name.length).toBeGreaterThan(0);
       expect(module.configSchema.parse({})).toBeTruthy();
+    }
+    for (const id of ["supplier-aliexpress", "supplier-printful", "supplier-printify", "supplier-gelato"]) {
+      expect(getModule(id)?.defaultEnabled).toBe(false);
     }
   });
 
@@ -30,7 +37,7 @@ describe("module registry", () => {
     expect(config.quantityBreaks.tiers).toEqual([]);
   });
 
-  it("redacts a saved private key and keeps it when the form leaves the field blank", () => {
+  it("redacts saved secrets across modules and keeps them when the form leaves the field blank", () => {
     const module = getModule("google-merchant");
     expect(module).toBeTruthy();
     const stored = {
@@ -51,7 +58,19 @@ describe("module registry", () => {
     expect(view.secretsConfigured.serviceAccountPrivateKey).toBe(true);
     expect(view.config.serviceAccountEmail).toBe("merchant@example.com");
     expect(publicConfig(stored, ["serviceAccountPrivateKey"]).config.serviceAccountPrivateKey).toBe("");
-    expect(JSON.stringify(scrubSecrets({ aliexpressAppSecret: "abc" }))).not.toContain("abc");
+    const scrubbed = JSON.stringify(
+      scrubSecrets({
+        aliexpressAppSecret: "sec-1",
+        appSecret: "sec-2",
+        accessToken: "tok-1",
+        refreshToken: "ref-1",
+        apiToken: "pf-tok",
+        apiKey: "gel-key",
+      }),
+    );
+    for (const secret of ["sec-1", "sec-2", "tok-1", "ref-1", "pf-tok", "gel-key"]) {
+      expect(scrubbed).not.toContain(secret);
+    }
   });
 
   it("rejects a service account paste that is not JSON without echoing the body", () => {

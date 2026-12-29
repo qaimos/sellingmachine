@@ -1,4 +1,4 @@
-const SECRET_KEY = /privateKey|private_key|serviceAccountPrivateKey|aliexpressAppSecret|appSecret/i;
+const SECRET_KEY = /privateKey|private_key|serviceAccountPrivateKey|aliexpressAppSecret|appSecret|accessToken|refreshToken|apiToken|apiKey/i;
 
 export function asRecord(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};

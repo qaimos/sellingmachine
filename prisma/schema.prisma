@@ -79,6 +79,8 @@ model Product {
   supplierProductId     String?
   warehouse             String?
   shippingEstimateCents Int                 @default(0)
+  printFileUrl          String?
+  printPlacement        String?
   createdAt             DateTime            @default(now())
   updatedAt             DateTime            @updatedAt
   images                ProductImage[]
@@ -111,8 +113,9 @@ model Variant {
   costCents   Int
   stock       Int
   weightGrams Int     @default(0)
-  supplierVid String?
-  imageUrl    String?
+  supplierVid  String?
+  imageUrl     String?
+  printFileUrl String?
   barcode     String?
 
   @@unique([productId, sku])

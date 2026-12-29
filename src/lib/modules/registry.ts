@@ -3,6 +3,12 @@ import { conversionModule } from "./conversion/config";
 import { googleMerchantModule } from "./google-merchant/config";
 import { socialFeedsModule } from "./social-feeds/config";
 import { suppliersModule } from "./suppliers/config";
+import {
+  supplierAliExpressModule,
+  supplierGelatoModule,
+  supplierPrintfulModule,
+  supplierPrintifyModule,
+} from "./suppliers/connectors";
 import type { ModuleDefinition } from "./types";
 
 const MODULES: ModuleDefinition[] = [
@@ -11,6 +17,10 @@ const MODULES: ModuleDefinition[] = [
   conversionModule,
   analyticsModule,
   suppliersModule,
+  supplierAliExpressModule,
+  supplierPrintfulModule,
+  supplierPrintifyModule,
+  supplierGelatoModule,
 ];
 
 export function listModules(): ModuleDefinition[] {

@@ -6,6 +6,7 @@ import { brandFor } from "@/lib/brand";
 import { formatMoney } from "@/lib/money";
 import { SantaHat, Snowfall } from "@/components/holiday-decor";
 import { BUILT_BY_URL, showBuiltBy } from "@/lib/built-by";
+import { copyrightYears } from "@/lib/copyright-years";
 import { readStorefrontTheme } from "@/lib/storefront/theme-store";
 import { themeClass, themeStyle } from "@/lib/storefront/themes";
 
@@ -92,7 +93,7 @@ export async function Chrome({
           </div>
         </div>
         <div className="wrap footer-base">
-          <p className="muted small">© {new Date().getFullYear()} {store?.name}. Prices in {store?.currency ?? "USD"}. Payments processed by Stripe.</p>
+          <p className="muted small">© {copyrightYears(store?.createdAt)} {store?.name}. Prices in {store?.currency ?? "USD"}. Payments processed by Stripe.</p>
           {showBuiltBy() ? (
             <p className="muted small built-by">Built by <a href={BUILT_BY_URL} rel="noopener">qaimos.co.uk</a></p>
           ) : null}

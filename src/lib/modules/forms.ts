@@ -3,6 +3,16 @@ import { extractServiceAccount, googleMerchantConfigSchema, type GoogleMerchantC
 import { analyticsConfigSchema, type AnalyticsConfig } from "./analytics/config";
 import { socialFeedsConfigSchema, type SocialFeedsConfig } from "./social-feeds/config";
 import { suppliersConfigSchema, type SuppliersConfig } from "./suppliers/config";
+import {
+  aliexpressModuleConfigSchema,
+  gelatoModuleConfigSchema,
+  printfulModuleConfigSchema,
+  printifyModuleConfigSchema,
+  type AliExpressModuleConfig,
+  type GelatoModuleConfig,
+  type PrintfulModuleConfig,
+  type PrintifyModuleConfig,
+} from "./suppliers/connectors";
 
 export type FormResult<T> = { ok: true; config: T } | { ok: false; error: string };
 
@@ -73,7 +83,53 @@ export function suppliersConfigFromForm(formData: FormData): FormResult<Supplier
     aliexpressAppKey: text(formData, "aliexpressAppKey"),
     aliexpressAppSecret: text(formData, "aliexpressAppSecret"),
   });
-  if (!parsed.success) return { ok: false, error: "Choose CJ, manual fulfillment, or AliExpress." };
+  if (!parsed.success) return { ok: false, error: "Choose a supported supplier adapter." };
+  return { ok: true, config: parsed.data };
+}
+
+export function aliexpressConfigFromForm(formData: FormData): FormResult<AliExpressModuleConfig> {
+  const parsed = aliexpressModuleConfigSchema.safeParse({
+    appKey: text(formData, "appKey"),
+    appSecret: text(formData, "appSecret"),
+    accessToken: text(formData, "accessToken"),
+    refreshToken: text(formData, "refreshToken"),
+    targetCurrency: (text(formData, "targetCurrency") || "USD").toUpperCase(),
+    targetLanguage: (text(formData, "targetLanguage") || "EN").toUpperCase(),
+  });
+  if (!parsed.success) return { ok: false, error: "Check the AliExpress currency (3-letter code) and language." };
+  return { ok: true, config: parsed.data };
+}
+
+export function printfulConfigFromForm(formData: FormData): FormResult<PrintfulModuleConfig> {
+  const parsed = printfulModuleConfigSchema.safeParse({
+    apiToken: text(formData, "apiToken"),
+    storeId: text(formData, "storeId"),
+    autoConfirm: flag(formData, "autoConfirm"),
+    defaultPrintFileUrl: text(formData, "defaultPrintFileUrl"),
+  });
+  if (!parsed.success) return { ok: false, error: "Check the Printful settings." };
+  return { ok: true, config: parsed.data };
+}
+
+export function printifyConfigFromForm(formData: FormData): FormResult<PrintifyModuleConfig> {
+  const parsed = printifyModuleConfigSchema.safeParse({
+    apiToken: text(formData, "apiToken"),
+    shopId: text(formData, "shopId"),
+    sendToProduction: flag(formData, "sendToProduction"),
+    defaultPrintFileUrl: text(formData, "defaultPrintFileUrl"),
+  });
+  if (!parsed.success) return { ok: false, error: "Check the Printify settings." };
+  return { ok: true, config: parsed.data };
+}
+
+export function gelatoConfigFromForm(formData: FormData): FormResult<GelatoModuleConfig> {
+  const parsed = gelatoModuleConfigSchema.safeParse({
+    apiKey: text(formData, "apiKey"),
+    orderType: text(formData, "orderType") === "order" ? "order" : "draft",
+    shipmentMethodUid: text(formData, "shipmentMethodUid") || "normal",
+    defaultPrintFileUrl: text(formData, "defaultPrintFileUrl"),
+  });
+  if (!parsed.success) return { ok: false, error: "Check the Gelato settings." };
   return { ok: true, config: parsed.data };
 }
 
@@ -84,6 +140,10 @@ export function configFromForm(moduleId: string, formData: FormData): FormResult
     : moduleId === "conversion" ? conversionConfigFromForm(formData)
     : moduleId === "analytics-compliance" ? analyticsConfigFromForm(formData)
     : moduleId === "suppliers" ? suppliersConfigFromForm(formData)
+    : moduleId === "supplier-aliexpress" ? aliexpressConfigFromForm(formData)
+    : moduleId === "supplier-printful" ? printfulConfigFromForm(formData)
+    : moduleId === "supplier-printify" ? printifyConfigFromForm(formData)
+    : moduleId === "supplier-gelato" ? gelatoConfigFromForm(formData)
     : { ok: false as const, error: "Unknown module." };
   if (!parsed.ok) return parsed;
   return { ok: true, config: parsed.config as Record<string, unknown> };

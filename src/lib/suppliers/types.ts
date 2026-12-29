@@ -24,11 +24,24 @@ export type ImportedProduct = {
   variants: ImportedVariant[];
 };
 
+export type SupplierSearchHit = {
+  externalId: string;
+  title: string;
+  costCents?: number;
+  imageUrl?: string;
+  url?: string;
+};
+
 export type SupplierOrderItem = {
   supplierVid?: string;
+  supplierProductId?: string;
   sku: string;
   quantity: number;
   title?: string;
+  /** Print-ready artwork URL for print-on-demand suppliers (Printful, Printify, Gelato). */
+  printFileUrl?: string;
+  /** Optional placement name (e.g. "default", "front", "back"). */
+  printPlacement?: string;
 };
 
 export type SupplierAddress = {
@@ -45,6 +58,7 @@ export type SupplierAddress = {
 export type SupplierOrder = {
   orderNumber: string;
   email?: string;
+  currency?: string;
   address: SupplierAddress;
   items: SupplierOrderItem[];
   remark?: string;
@@ -78,12 +92,13 @@ export type ConnectorContext = {
 };
 
 /**
- * Plug-in supplier. AutoDS, Zendrop, Printful, and others implement this
- * same surface and register in `registry.ts`.
+ * Plug-in supplier. CJ, AliExpress, Printful, Printify, Gelato, and others
+ * implement this same surface and register in `registry.ts`.
  */
 export interface SupplierConnector {
   id: string;
   name: string;
+  searchProducts?(query: string, ctx: ConnectorContext): Promise<SupplierSearchHit[]>;
   importProduct(externalId: string, ctx: ConnectorContext): Promise<ImportedProduct>;
   syncStock(externalVariantIds: string[], ctx: ConnectorContext): Promise<StockUpdate[]>;
   syncCost(externalVariantIds: string[], ctx: ConnectorContext): Promise<CostUpdate[]>;

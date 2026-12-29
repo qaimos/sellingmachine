@@ -188,6 +188,8 @@ export async function saveProduct(formData: FormData) {
       seoTitle: String(formData.get("seoTitle") || product.seoTitle),
       seoDescription: String(formData.get("seoDescription") || product.seoDescription),
       brand: String(formData.get("brand") || product.brand),
+      printFileUrl: String(formData.get("printFileUrl") || "").trim() || null,
+      printPlacement: String(formData.get("printPlacement") || "").trim() || null,
       status: nextStatus,
     },
   });
@@ -221,6 +223,7 @@ export async function saveProduct(formData: FormData) {
         priceCents: price,
         stock: Number.isInteger(stock) ? stock : variant.stock,
         costCents: Number.isInteger(cost) ? cost : variant.costCents,
+        printFileUrl: String(formData.get(`printFileUrl-${variant.id}`) || "").trim() || null,
       },
     });
   }

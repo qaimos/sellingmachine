@@ -8,6 +8,7 @@ import {
 } from "../guardrails";
 import { scrubSecrets } from "../modules/secrets";
 import { getModule } from "../modules/registry";
+import { listConnectors } from "../suppliers/registry";
 import { minimumPriceCents } from "../profit";
 import { parseStoreConfig, type StoreConfigPatch } from "./setup";
 
@@ -18,6 +19,8 @@ export const MCP_TOOLS = [
   { name: "create_product", description: "Create a product with one variant. Price must clear cost plus the minimum profit.", inputSchema: { type: "object", properties: { title: { type: "string" }, description: { type: "string" }, priceCents: { type: "integer" }, costCents: { type: "integer" }, stock: { type: "integer" }, sku: { type: "string" }, brand: { type: "string" } }, required: ["title", "priceCents", "costCents"] } },
   { name: "update_product", description: "Update copy, stock, or price. Price and ad-spend changes from an admin key are queued. Prices under the floor are rejected.", inputSchema: { type: "object", properties: { id: { type: "string" }, title: { type: "string" }, description: { type: "string" }, seoTitle: { type: "string" }, seoDescription: { type: "string" }, status: { type: "string" }, priceCents: { type: "integer" }, stock: { type: "integer" }, variantId: { type: "string" }, adSpendCents: { type: "integer" } }, required: ["id"] } },
   { name: "import_cj_product", description: "Import a CJ Dropshipping product by product id. The retail price is raised to the profit floor when needed.", inputSchema: { type: "object", properties: { cjProductId: { type: "string" } }, required: ["cjProductId"] } },
+  { name: "list_suppliers", description: "List all registered supplier connectors (CJ, AliExpress, Printful, Printify, Gelato, manual, example).", inputSchema: { type: "object", properties: {} } },
+  { name: "import_supplier_product", description: "Import a product from any registered supplier connector (cj, aliexpress, printful, printify, gelato, example). The retail price is raised to the profit floor when needed.", inputSchema: { type: "object", properties: { connectorId: { type: "string" }, externalId: { type: "string" } }, required: ["connectorId", "externalId"] } },
   { name: "sync_stock", description: "Refresh supplier stock and cost. Out-of-stock products are hidden when that guardrail is on.", inputSchema: { type: "object", properties: {} } },
   { name: "list_orders", description: "List recent orders.", inputSchema: { type: "object", properties: { limit: { type: "integer" } } } },
   { name: "get_order", description: "Read one order, including payment status and tracking.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
@@ -74,6 +77,7 @@ export type ToolContext = {
   applySuggestion(id: string): Promise<{ ok: boolean; error?: string }>;
   rejectSuggestion(id: string): Promise<{ ok: boolean; error?: string }>;
   importCj(cjProductId: string): Promise<ProductView>;
+  importSupplierProduct?(connectorId: string, externalId: string): Promise<ProductView>;
   syncStock(): Promise<{ updated: number; hidden: number }>;
   analyticsSummary(): Promise<unknown>;
   profitReport(): Promise<unknown>;
@@ -107,6 +111,16 @@ export async function callTool(name: string, args: Record<string, unknown>, ctx:
       return updateProduct(args, ctx);
     case "import_cj_product":
       return ok(await ctx.importCj(String(args.cjProductId || "")));
+    case "list_suppliers":
+      return ok(listConnectors());
+    case "import_supplier_product": {
+      const connectorId = String(args.connectorId || "").trim();
+      const externalId = String(args.externalId || "").trim();
+      if (!connectorId || !externalId) return fail("connectorId and externalId are required.");
+      if (ctx.importSupplierProduct) return ok(await ctx.importSupplierProduct(connectorId, externalId));
+      if (connectorId === "cj") return ok(await ctx.importCj(externalId));
+      return fail("Supplier product import is not available in this context.");
+    }
     case "sync_stock":
       return ok(await ctx.syncStock());
     case "list_orders":

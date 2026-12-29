@@ -129,6 +129,8 @@ describe("MCP tools", () => {
       "create_product",
       "update_product",
       "import_cj_product",
+      "list_suppliers",
+      "import_supplier_product",
       "sync_stock",
       "list_orders",
       "get_order",

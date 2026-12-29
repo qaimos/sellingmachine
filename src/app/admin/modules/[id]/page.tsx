@@ -12,6 +12,12 @@ import { googleMerchantConfigSchema } from "@/lib/modules/google-merchant/config
 import { getModule } from "@/lib/modules/registry";
 import { socialFeedsConfigSchema } from "@/lib/modules/social-feeds/config";
 import { suppliersConfigSchema } from "@/lib/modules/suppliers/config";
+import {
+  aliexpressModuleConfigSchema,
+  gelatoModuleConfigSchema,
+  printfulModuleConfigSchema,
+  printifyModuleConfigSchema,
+} from "@/lib/modules/suppliers/connectors";
 import { getModuleSnapshot } from "@/lib/modules/state";
 import { getAdminStore, shipTo } from "@/lib/store/current";
 
@@ -58,6 +64,10 @@ export default async function ModuleDetailPage({
       {id === "conversion" ? <ConversionDetail config={conversionConfigSchema.parse(snapshot.config)} enabled={snapshot.enabled} blocked={store.blockAutomaticDiscounts} /> : null}
       {id === "analytics-compliance" ? <AnalyticsDetail config={analyticsConfigSchema.parse(snapshot.config)} enabled={snapshot.enabled} /> : null}
       {id === "suppliers" ? <SuppliersDetail config={suppliersConfigSchema.parse(snapshot.config)} enabled={snapshot.enabled} secrets={snapshot.secretsConfigured} /> : null}
+      {id === "supplier-aliexpress" ? <AliExpressDetail config={aliexpressModuleConfigSchema.parse(snapshot.config)} enabled={snapshot.enabled} secrets={snapshot.secretsConfigured} /> : null}
+      {id === "supplier-printful" ? <PrintfulDetail config={printfulModuleConfigSchema.parse(snapshot.config)} enabled={snapshot.enabled} secrets={snapshot.secretsConfigured} /> : null}
+      {id === "supplier-printify" ? <PrintifyDetail config={printifyModuleConfigSchema.parse(snapshot.config)} enabled={snapshot.enabled} secrets={snapshot.secretsConfigured} /> : null}
+      {id === "supplier-gelato" ? <GelatoDetail config={gelatoModuleConfigSchema.parse(snapshot.config)} enabled={snapshot.enabled} secrets={snapshot.secretsConfigured} /> : null}
     </AdminFrame>
   );
 }
@@ -229,7 +239,10 @@ function SuppliersDetail({
         <select name="activeAdapter" defaultValue={config.activeAdapter}>
           <option value="cj">CJ Dropshipping</option>
           <option value="manual">Manual / local fulfillment</option>
-          <option value="aliexpress">AliExpress</option>
+          <option value="aliexpress">AliExpress Dropshipping</option>
+          <option value="printful">Printful (POD)</option>
+          <option value="printify">Printify (POD)</option>
+          <option value="gelato">Gelato (POD)</option>
         </select>
       </label>
       <label>Manual fulfillment email <input name="manualNotifyEmail" type="email" defaultValue={config.manualNotifyEmail} placeholder="Falls back to the store support email" /></label>
@@ -238,7 +251,126 @@ function SuppliersDetail({
         AliExpress app secret
         <input name="aliexpressAppSecret" type="password" placeholder={secrets.aliexpressAppSecret ? "A secret is saved. Leave blank to keep it." : ""} autoComplete="off" />
       </label>
-      <p className="kicker">Orders still use the connector stored on the product. AliExpress can be configured here before its API calls are added.</p>
+      <p className="kicker">Orders use the connector stored on each product. Configure AliExpress, Printful, Printify, or Gelato in their dedicated supplier modules.</p>
+      <button className="btn" type="submit">Save</button>
+    </form>
+  );
+}
+
+
+function AliExpressDetail({
+  config,
+  enabled,
+  secrets,
+}: {
+  config: ReturnType<typeof aliexpressModuleConfigSchema.parse>;
+  enabled: boolean;
+  secrets: Record<string, boolean>;
+}) {
+  return (
+    <form action={saveModuleForm} className="stack panel">
+      <input type="hidden" name="moduleId" value="supplier-aliexpress" />
+      <p>AliExpress Open Platform Dropshipping API (<code>https://api-sg.aliexpress.com/sync</code>). Requires an approved Drop Shipping app on open.aliexpress.com.</p>
+      <label><input type="checkbox" name="enabled" defaultChecked={enabled} /> Enable AliExpress connector</label>
+      <label>App key <input name="appKey" defaultValue={config.appKey} autoComplete="off" /></label>
+      <label>
+        App secret
+        <input name="appSecret" type="password" placeholder={secrets.appSecret ? "A secret is saved. Leave blank to keep it." : ""} autoComplete="off" />
+      </label>
+      <label>
+        OAuth access token
+        <input name="accessToken" type="password" placeholder={secrets.accessToken ? "A token is saved. Leave blank to keep it." : ""} autoComplete="off" />
+      </label>
+      <label>
+        OAuth refresh token
+        <input name="refreshToken" type="password" placeholder={secrets.refreshToken ? "A refresh token is saved. Leave blank to keep it." : ""} autoComplete="off" />
+      </label>
+      <label>Target currency <input name="targetCurrency" defaultValue={config.targetCurrency} maxLength={3} /></label>
+      <label>Target language <input name="targetLanguage" defaultValue={config.targetLanguage} maxLength={5} /></label>
+      <button className="btn" type="submit">Save</button>
+    </form>
+  );
+}
+
+function PrintfulDetail({
+  config,
+  enabled,
+  secrets,
+}: {
+  config: ReturnType<typeof printfulModuleConfigSchema.parse>;
+  enabled: boolean;
+  secrets: Record<string, boolean>;
+}) {
+  return (
+    <form action={saveModuleForm} className="stack panel">
+      <input type="hidden" name="moduleId" value="supplier-printful" />
+      <p>Printful API v1 (<code>https://api.printful.com</code>). Free print-on-demand with no monthly fee.</p>
+      <label><input type="checkbox" name="enabled" defaultChecked={enabled} /> Enable Printful connector</label>
+      <label>
+        Private API token
+        <input name="apiToken" type="password" placeholder={secrets.apiToken ? "A token is saved. Leave blank to keep it." : ""} autoComplete="off" />
+      </label>
+      <label>Store ID (optional X-PF-Store-ID) <input name="storeId" defaultValue={config.storeId} autoComplete="off" /></label>
+      <label><input type="checkbox" name="autoConfirm" defaultChecked={config.autoConfirm} /> Auto-confirm orders on creation (leave unchecked to create drafts)</label>
+      <label>Default print file URL (optional fallback) <input name="defaultPrintFileUrl" defaultValue={config.defaultPrintFileUrl} placeholder="https://..." /></label>
+      <button className="btn" type="submit">Save</button>
+    </form>
+  );
+}
+
+function PrintifyDetail({
+  config,
+  enabled,
+  secrets,
+}: {
+  config: ReturnType<typeof printifyModuleConfigSchema.parse>;
+  enabled: boolean;
+  secrets: Record<string, boolean>;
+}) {
+  return (
+    <form action={saveModuleForm} className="stack panel">
+      <input type="hidden" name="moduleId" value="supplier-printify" />
+      <p>Printify API v1 (<code>https://api.printify.com/v1</code>). Free for up to 5 stores.</p>
+      <label><input type="checkbox" name="enabled" defaultChecked={enabled} /> Enable Printify connector</label>
+      <label>
+        Personal access token
+        <input name="apiToken" type="password" placeholder={secrets.apiToken ? "A token is saved. Leave blank to keep it." : ""} autoComplete="off" />
+      </label>
+      <label>Shop ID <input name="shopId" defaultValue={config.shopId} autoComplete="off" /></label>
+      <label><input type="checkbox" name="sendToProduction" defaultChecked={config.sendToProduction} /> Automatically send created orders to production</label>
+      <label>Default print file URL (optional fallback) <input name="defaultPrintFileUrl" defaultValue={config.defaultPrintFileUrl} placeholder="https://..." /></label>
+      <button className="btn" type="submit">Save</button>
+    </form>
+  );
+}
+
+function GelatoDetail({
+  config,
+  enabled,
+  secrets,
+}: {
+  config: ReturnType<typeof gelatoModuleConfigSchema.parse>;
+  enabled: boolean;
+  secrets: Record<string, boolean>;
+}) {
+  return (
+    <form action={saveModuleForm} className="stack panel">
+      <input type="hidden" name="moduleId" value="supplier-gelato" />
+      <p>Gelato Product API v3 and Order API v4 (<code>X-API-KEY</code>). Free to connect; pay only per fulfilled order.</p>
+      <label><input type="checkbox" name="enabled" defaultChecked={enabled} /> Enable Gelato connector</label>
+      <label>
+        API key
+        <input name="apiKey" type="password" placeholder={secrets.apiKey ? "An API key is saved. Leave blank to keep it." : ""} autoComplete="off" />
+      </label>
+      <label>
+        Order type
+        <select name="orderType" defaultValue={config.orderType}>
+          <option value="draft">draft (review in Gelato before production)</option>
+          <option value="order">order (submit immediately)</option>
+        </select>
+      </label>
+      <label>Shipment method UID <input name="shipmentMethodUid" defaultValue={config.shipmentMethodUid} placeholder="normal" /></label>
+      <label>Default print file URL (optional fallback) <input name="defaultPrintFileUrl" defaultValue={config.defaultPrintFileUrl} placeholder="https://..." /></label>
       <button className="btn" type="submit">Save</button>
     </form>
   );

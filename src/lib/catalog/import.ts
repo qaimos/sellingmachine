@@ -1,5 +1,6 @@
 import { slugify, stripHtml } from "../money";
 import { minimumPriceCents } from "../profit";
+import { supplierEnvForStore } from "../suppliers/context";
 import { getConnector } from "../suppliers/registry";
 import { db } from "../db";
 import { shipTo } from "../store/current";
@@ -7,8 +8,9 @@ import { shipTo } from "../store/current";
 export async function importSupplierProduct(storeId: string, connectorId: string, externalId: string) {
   const store = await db().store.findUnique({ where: { id: storeId } });
   if (!store) throw new Error("Store not found.");
+  const env = await supplierEnvForStore(storeId, connectorId);
   const imported = await getConnector(connectorId).importProduct(externalId, {
-    env: process.env,
+    env,
     shipToCountry: shipTo(store)[0] || "US",
   });
   const base = slugify(imported.title);

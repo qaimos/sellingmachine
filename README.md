@@ -158,6 +158,20 @@ AI agents can do the same with the MCP tool `create_pod_tshirt` (supplier, blank
 
 Prebuilt designs are served from your shop, so the shop must be publicly reachable over HTTPS for the supplier to download the print file. Paid orders sent to Printful, Printify and Gelato now include the saved print file and placement, and use the supplier keys saved in Admin → Modules.
 
+### T-shirt studio in action
+
+The studio's 12 prebuilt designs are live as Printful-fulfilled graphic tees on Weekly Home Supply, in the [Graphic Tees](https://weeklyhomesupply.com/collections/graphic-tees) collection:
+
+- [Good Vibes Only Graphic Tee](https://weeklyhomesupply.com/products/good-vibes-only-t-shirt)
+- [Night Owl Graphic Tee](https://weeklyhomesupply.com/products/night-owl-t-shirt)
+- [Stay Wild Mountain Graphic Tee](https://weeklyhomesupply.com/products/stay-wild-t-shirt)
+
+Each tee is a Bella+Canvas 3001 unisex shirt with a front print, sold in White, Athletic Heather, Black and Navy and in sizes S to 2XL. The dark-ink artwork is used on White and Athletic Heather, and the light-ink artwork on Black and Navy. Prices are $24.99 for S to XL and $26.99 for 2XL. The product photos are Printful flat-lay mockups, committed in `public/studio/mockups/`.
+
+[![Graphic Tees collection on Weekly Home Supply](docs/images/graphic-tees-collection.png)](https://weeklyhomesupply.com/collections/graphic-tees)
+
+[![Night Owl Graphic Tee product page](docs/images/graphic-tee-night-owl.png)](https://weeklyhomesupply.com/products/night-owl-t-shirt)
+
 ## Community
 
 **Why pay for Shopify when you can own a better shop for free?** SellingMachine is free and MIT-licensed, and you can run it anywhere. There's no monthly platform fee and no platform transaction fee, and you own the code and your data. Your shop, your data, your rules: you're always in control.

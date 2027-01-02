@@ -296,6 +296,14 @@ export function createGelatoClient(config: GelatoConfig) {
         status: created.fulfillmentStatus || orderType,
       };
     },
+    /** Cancels a Gelato order that has not gone into production (POST /orders/{id}:cancel). */
+    async cancelOrder(supplierOrderId: string): Promise<{ supplierOrderId: string; status: string }> {
+      const path = `/orders/${encodeURIComponent(supplierOrderId)}`;
+      const current = await request<GelatoOrderRecord>(orderBaseUrl, "GET", path);
+      if (current.fulfillmentStatus === "canceled") return { supplierOrderId, status: "canceled" };
+      await request<unknown>(orderBaseUrl, "POST", `${path}:cancel`);
+      return { supplierOrderId, status: "canceled" };
+    },
     async getOrderStatus(supplierOrderId: string): Promise<SupplierOrderStatus> {
       const order = await request<GelatoOrderRecord>(orderBaseUrl, "GET", `/orders/${encodeURIComponent(supplierOrderId)}`);
       const pkg = order.shipment?.packages?.find((p) => p.trackingCode);

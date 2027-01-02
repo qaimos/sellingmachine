@@ -81,7 +81,7 @@ export function createPrintfulClient(config: PrintfulConfig) {
   const baseUrl = (config.baseUrl || DEFAULT_BASE_URL).replace(/\/$/, "");
   const fetchImpl = config.fetchImpl ?? fetch;
 
-  async function request<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+  async function request<T>(method: "GET" | "POST" | "DELETE", path: string, body?: unknown): Promise<T> {
     const headers: Record<string, string> = {
       authorization: `Bearer ${config.apiToken}`,
       "content-type": "application/json",
@@ -255,6 +255,17 @@ export function createPrintfulClient(config: PrintfulConfig) {
         supplierOrderId: String(created.id),
         status: created.status || (config.autoConfirm ? "pending" : "draft"),
       };
+    },
+    /**
+     * Cancels a Printful order (DELETE /orders/{id}). Works for drafts and for confirmed
+     * orders that are not yet in fulfillment; Printful refuses once the order is in process.
+     */
+    async cancelOrder(supplierOrderId: string): Promise<{ supplierOrderId: string; status: string }> {
+      const path = `/orders/${encodeURIComponent(supplierOrderId)}`;
+      const current = await request<PrintfulOrderRecord>("GET", path);
+      if (current.status === "canceled") return { supplierOrderId: String(current.id), status: "canceled" };
+      const cancelled = await request<PrintfulOrderRecord>("DELETE", path);
+      return { supplierOrderId: String(cancelled.id ?? current.id), status: cancelled.status || "canceled" };
     },
     async confirmOrder(supplierOrderId: string): Promise<{ supplierOrderId: string; status: string }> {
       const confirmed = await request<PrintfulOrderRecord>("POST", `/orders/${encodeURIComponent(supplierOrderId)}/confirm`);

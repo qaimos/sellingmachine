@@ -25,6 +25,7 @@ export const MCP_TOOLS = [
   { name: "sync_stock", description: "Refresh supplier stock and cost. Out-of-stock products are hidden when that guardrail is on.", inputSchema: { type: "object", properties: {} } },
   { name: "list_orders", description: "List recent orders.", inputSchema: { type: "object", properties: { limit: { type: "integer" } } } },
   { name: "get_order", description: "Read one order, including payment status and tracking.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
+  { name: "refund_order", description: "Cancel and refund an order: refunds the customer through Stripe, cancels the supplier order where the supplier allows it (a full refund only), records the refund on the order, and emails the customer. Requires confirm: true. amountCents is optional and defaults to the full remaining amount; a smaller amount is a partial refund and leaves the supplier order alone. reason is optional. If the supplier order cannot be cancelled the refund still goes through and the result carries a warning.", inputSchema: { type: "object", properties: { id: { type: "string", description: "Order id or order number." }, confirm: { type: "boolean", description: "Must be true to issue the refund." }, amountCents: { type: "integer" }, reason: { type: "string" } }, required: ["id", "confirm"] } },
   { name: "analytics_summary", description: "Page views, add-to-carts, checkouts, sales, and top countries by page views for this store.", inputSchema: { type: "object", properties: {} } },
   { name: "profit_report", description: "Per-product unit profit using the configured payment fees and supplier landed cost.", inputSchema: { type: "object", properties: {} } },
   { name: "list_suggestions", description: "List the approval queue.", inputSchema: { type: "object", properties: { status: { type: "string" } } } },
@@ -74,6 +75,7 @@ export type ToolContext = {
   queueSuggestion(input: { type: string; title: string; reason: string; productId?: string; payload: unknown }): Promise<{ id: string }>;
   listOrders(limit: number): Promise<unknown[]>;
   getOrder(id: string): Promise<unknown | null>;
+  refundOrder?(input: { id: string; amountCents: number | null; reason: string | null }): Promise<{ ok: true; [key: string]: unknown } | { ok: false; error: string }>;
   listSuggestions(status?: string): Promise<unknown[]>;
   applySuggestion(id: string): Promise<{ ok: boolean; error?: string }>;
   rejectSuggestion(id: string): Promise<{ ok: boolean; error?: string }>;
@@ -140,6 +142,23 @@ export async function callTool(name: string, args: Record<string, unknown>, ctx:
     case "get_order": {
       const order = await ctx.getOrder(String(args.id || ""));
       return order ? ok(order) : fail("Order not found.");
+    }
+    case "refund_order": {
+      if (!ctx.refundOrder) return fail("Refunds are not available in this context.");
+      if (args.confirm !== true) return fail("Set confirm: true to refund this order. Nothing was refunded.");
+      const id = typeof args.id === "string" || typeof args.id === "number" ? String(args.id).trim() : "";
+      if (!id) return fail("id is required.");
+      let amountCents: number | null = null;
+      if (args.amountCents !== undefined && args.amountCents !== null) {
+        if (typeof args.amountCents !== "number" || !Number.isInteger(args.amountCents) || args.amountCents <= 0) return fail("amountCents must be a positive whole number of cents.");
+        amountCents = args.amountCents;
+      }
+      try {
+        const result = await ctx.refundOrder({ id, amountCents, reason: typeof args.reason === "string" ? args.reason : null });
+        return result.ok ? ok(result) : fail(result.error);
+      } catch (error) {
+        return fail(error instanceof Error ? error.message : "Refund failed.");
+      }
     }
     case "analytics_summary":
       return ok(await ctx.analyticsSummary());

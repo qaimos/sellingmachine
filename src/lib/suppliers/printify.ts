@@ -389,6 +389,15 @@ export function createPrintifyClient(config: PrintifyConfig) {
       const shopId = requireShopId();
       await request("POST", `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(supplierOrderId)}/send_to_production.json`);
     },
+    /** Cancels a Printify order that has not been paid/sent to production (POST .../cancel.json). */
+    async cancelOrder(supplierOrderId: string): Promise<{ supplierOrderId: string; status: string }> {
+      const shopId = requireShopId();
+      const path = `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(supplierOrderId)}`;
+      const current = await request<PrintifyOrderRecord>("GET", `${path}.json`);
+      if (current.status === "canceled") return { supplierOrderId, status: "canceled" };
+      const cancelled = await request<PrintifyOrderRecord | null>("POST", `${path}/cancel.json`);
+      return { supplierOrderId, status: cancelled?.status || "canceled" };
+    },
     async getOrderStatus(supplierOrderId: string): Promise<SupplierOrderStatus> {
       const shopId = requireShopId();
       const order = await request<PrintifyOrderRecord>("GET", `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(supplierOrderId)}.json`);

@@ -135,6 +135,7 @@ describe("MCP tools", () => {
       "sync_stock",
       "list_orders",
       "get_order",
+      "refund_order",
       "analytics_summary",
       "profit_report",
       "list_suggestions",
@@ -268,5 +269,21 @@ describe("MCP tools", () => {
     expect(toggled.text).not.toContain("hidden-secret");
     const unknown = await callTool("set_module_enabled", { id: "nope", enabled: true }, owner);
     expect(unknown.isError).toBe(true);
+  });
+});
+
+describe("refund_order", () => {
+  it("is listed and requires confirm: true", async () => {
+    expect(MCP_TOOLS.some((tool) => tool.name === "refund_order")).toBe(true);
+    const calls: unknown[] = [];
+    const ctx = { ...context(), refundOrder: async (input: unknown) => { calls.push(input); return { ok: true as const, status: "refunded" }; } };
+    const refused = await callTool("refund_order", { id: "ord_1" }, ctx);
+    expect(refused.isError).toBe(true);
+    expect(calls).toHaveLength(0);
+    const done = await callTool("refund_order", { id: "ord_1", confirm: true, amountCents: 500 }, ctx);
+    expect(done.isError).toBeFalsy();
+    expect(calls).toEqual([{ id: "ord_1", amountCents: 500, reason: null }]);
+    const bad = await callTool("refund_order", { id: "ord_1", confirm: true, amountCents: 1.5 }, ctx);
+    expect(bad.isError).toBe(true);
   });
 });

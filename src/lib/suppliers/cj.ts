@@ -248,6 +248,44 @@ export function createCjClient(options: CjClientOptions) {
       const supplierOrderId = data.orderId || data.orderNumber || order.orderNumber;
       return { supplierOrderId, logisticName };
     },
+    /**
+     * Cancels a CJ order that has not shipped, where CJ's API allows it:
+     * - CREATED / IN_CART (not paid at CJ): DELETE /shopping/order/deleteOrder
+     * - UNPAID parent order: POST /shopping/order/cancel with returnTo TRASH
+     * Paid orders (UNSHIPPED and later) cannot be cancelled through CJ's API.
+     */
+    async cancelOrder(supplierOrderId: string): Promise<{ cancelled: boolean; status: string; message?: string }> {
+      const id = encodeURIComponent(supplierOrderId);
+      const detail = await authed<{ orderStatus?: string; trackNumber?: string | null }>(`/shopping/order/getOrderDetail?orderId=${id}`);
+      const status = String(detail?.orderStatus || "").toUpperCase();
+      if (detail?.trackNumber?.trim() || status === "SHIPPED" || status === "DELIVERED") {
+        return { cancelled: false, status: status || "SHIPPED", message: "CJ order has already shipped." };
+      }
+      if (status === "CANCELLED" || status === "TRASH") return { cancelled: true, status };
+      if (status === "CREATED" || status === "IN_CART" || status === "") {
+        try {
+          await authed<unknown>(`/shopping/order/deleteOrder?orderId=${id}`, { method: "DELETE" });
+          return { cancelled: true, status: status || "CREATED" };
+        } catch (error) {
+          if (status !== "") throw error;
+          // Status unknown and delete refused: fall through to the cancel endpoint.
+        }
+      }
+      if (status === "UNPAID" || status === "") {
+        const result = await authed<{ status?: string; message?: string | null }>("/shopping/order/cancel", {
+          method: "POST",
+          body: JSON.stringify({ cjOrderId: supplierOrderId, returnTo: "TRASH" }),
+        });
+        const outcome = String(result?.status || "").toUpperCase();
+        if (outcome === "SUCCESS") return { cancelled: true, status: status || "UNPAID" };
+        return {
+          cancelled: false,
+          status: status || "UNPAID",
+          message: outcome === "PROCESSING" ? "CJ is still processing the cancellation; check the order in CJ." : result?.message || "CJ refused the cancellation.",
+        };
+      }
+      return { cancelled: false, status, message: `CJ order is ${status}, which CJ's API cannot cancel. Cancel it in CJ if it has not shipped.` };
+    },
     async pullTracking(supplierOrderId: string): Promise<TrackingInfo | null> {
       const data = await authed<{
         trackNumber?: string;

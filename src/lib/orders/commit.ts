@@ -26,7 +26,7 @@ export function prismaFulfillment(origin: string): FulfillmentDeps {
           include: { items: true, store: true },
         });
         if (!order) throw new Error("Order not found.");
-        if (order.status === "paid" || order.status === "fulfilled") return { already: true };
+        if (order.status !== "pending" && order.status !== "failed" && order.status !== "abandoned") return { already: true };
         const warnings: string[] = [];
         for (const item of order.items) {
           if (!item.variantId) continue;

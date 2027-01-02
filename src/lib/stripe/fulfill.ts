@@ -59,7 +59,7 @@ export async function failPaidSession(session: PaidSession, deps: FulfillmentDep
   if (!session.orderId) return { outcome: "ignored", reason: "missing_order" };
   const order = await deps.findOrder(session.orderId);
   if (!order) return { outcome: "unknown" };
-  if (order.status === "paid" || order.status === "fulfilled") return { outcome: "already" };
+  if (order.status !== "pending" && order.status !== "failed" && order.status !== "abandoned") return { outcome: "already" };
   await deps.markFailed(session.orderId);
   return { outcome: "failed" };
 }

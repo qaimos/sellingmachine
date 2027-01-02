@@ -1,3 +1,4 @@
+import { refundOrderForStore } from "../orders/refund-service";
 import { completeWithAi, templateCopy, type ProductCopy } from "../ai/generate";
 import { customerShippingCents, profitCents } from "../profit";
 import { hashApiKey } from "../auth";
@@ -151,6 +152,7 @@ export async function contextForApiKey(token: string): Promise<ToolContext | nul
       const orders = await db().order.findMany({ where: { storeId: store.id }, orderBy: { createdAt: "desc" }, take: limit, include: { items: true } });
       return orders.map(orderView);
     },
+    refundOrder: (input) => refundOrderForStore({ storeId: store.id, orderId: input.id, amountCents: input.amountCents, reason: input.reason, origin: storeOrigin(store.domain) }),
     async getOrder(id) {
       const order = await db().order.findFirst({ where: { storeId: store.id, OR: [{ id }, { number: Number(id) || -1 }] }, include: { items: true } });
       return order ? orderView(order) : null;

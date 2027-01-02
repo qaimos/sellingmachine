@@ -138,3 +138,47 @@ export function renderAbandonedCheckout(input: AbandonedEmail): RenderedEmail {
   ].join("\n");
   return { subject, html, text };
 }
+
+export type RefundEmailInput = {
+  storeName: string;
+  orderNumber: number;
+  currency: string;
+  amountCents: number;
+  totalRefundedCents: number;
+  orderTotalCents: number;
+  full: boolean;
+  reason?: string | null;
+  orderUrl?: string;
+  supportEmail?: string;
+};
+
+/** Honest cancellation/refund notice: says what was refunded and that the bank can take several days. */
+export function renderRefundNotice(input: RefundEmailInput): RenderedEmail {
+  const amount = formatMoney(input.amountCents, input.currency);
+  const subject = input.full
+    ? `Order ${input.orderNumber} cancelled and refunded`
+    : `Partial refund for order ${input.orderNumber}`;
+  const intro = input.full
+    ? `We've cancelled your order ${input.orderNumber} at ${input.storeName} and refunded ${amount} to your original payment method.`
+    : `We've issued a partial refund of ${amount} for your order ${input.orderNumber} at ${input.storeName}, returned to your original payment method.`;
+  const totals = input.full
+    ? ""
+    : `So far ${formatMoney(input.totalRefundedCents, input.currency)} of the ${formatMoney(input.orderTotalCents, input.currency)} order total has been refunded.`;
+  const timing = "Refunds usually appear within 5 to 10 business days, depending on your bank or card issuer.";
+  const reason = input.reason ? `Reason: ${input.reason}` : "";
+  const html = layout({
+    title: subject,
+    preheader: `${amount} refunded for order ${input.orderNumber}.`,
+    body: `
+      <h1 style="font-size:24px;line-height:1.3;margin:0 0 12px;">${escapeHtml(subject)}</h1>
+      <p style="font-size:16px;line-height:1.5;">${escapeHtml(intro)}</p>
+      ${totals ? `<p style="font-size:16px;line-height:1.5;">${escapeHtml(totals)}</p>` : ""}
+      ${reason ? `<p style="font-size:16px;line-height:1.5;">${escapeHtml(reason)}</p>` : ""}
+      <p style="font-size:16px;line-height:1.5;">${escapeHtml(timing)}</p>
+      ${input.orderUrl ? `<p style="margin:24px 0;"><a href="${escapeHtml(input.orderUrl)}" style="background:#1c1915;color:#f4efe6;padding:12px 18px;text-decoration:none;display:inline-block;font-size:16px;">View your order</a></p>` : ""}
+      <p style="font-size:14px;line-height:1.5;color:#3f3a34;">${input.supportEmail ? `Questions: ${escapeHtml(input.supportEmail)}.` : ""}</p>
+    `,
+  });
+  const text = [subject, "", intro, totals, reason, timing, input.orderUrl || ""].filter(Boolean).join("\n");
+  return { subject, html, text };
+}

@@ -18,6 +18,9 @@ import { headers } from "next/headers";
 import { requestOrigin } from "../host";
 import { applyThemeChoice } from "../storefront/theme-store";
 import { isThemeChoice } from "../storefront/themes";
+import { adminAuthed } from "../auth";
+import { parseRefundAmount, REFUNDABLE_STATUSES } from "../orders/refund";
+import { refundOrderForStore } from "../orders/refund-service";
 
 async function requireStore() {
   const store = await getAdminStore();
@@ -278,7 +281,7 @@ export async function saveTracking(formData: FormData) {
       trackingNumber: trackingNumber || null,
       trackingUrl: trackingUrl || null,
       carrier: carrier || null,
-      ...(trackingNumber ? { status: "fulfilled" } : {}),
+      ...(trackingNumber && (order.status === "paid" || order.status === "fulfilled") ? { status: "fulfilled" } : {}),
     },
   });
   if (trackingNumber) {
@@ -291,4 +294,43 @@ export async function saveTracking(formData: FormData) {
 function clamp(value: number, min: number, max: number, fallback: number) {
   if (!Number.isFinite(value)) return fallback;
   return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+/**
+ * Cancel & refund from the admin order page. Without confirm=yes it only shows the
+ * confirmation step; with confirm=yes it refunds through Stripe and cancels the supplier order.
+ */
+export async function cancelAndRefund(formData: FormData) {
+  if (!(await adminAuthed())) redirect("/admin/login");
+  const store = await requireStore();
+  const id = String(formData.get("id") || "");
+  const amountRaw = String(formData.get("amount") || "").trim();
+  const reason = String(formData.get("reason") || "").trim().slice(0, 500);
+  const back = (params: Record<string, string>) => `/admin/orders/${encodeURIComponent(id)}?${new URLSearchParams(params).toString()}`;
+  const order = await db().order.findFirst({ where: { id, storeId: store.id } });
+  if (!order) redirect("/admin/orders");
+  const parsed = parseRefundAmount(amountRaw);
+  if (!parsed.ok) redirect(back({ refundError: parsed.error, reason }));
+  const amountText = parsed.amountCents == null ? "" : (parsed.amountCents / 100).toFixed(2);
+  if (formData.get("confirm") !== "yes") {
+    if (!REFUNDABLE_STATUSES.includes(order.status)) redirect(back({ refundError: `Order ${order.number} is ${order.status}, so there is no payment to refund.` }));
+    const remaining = order.totalCents - order.refundedCents;
+    const amount = parsed.amountCents ?? remaining;
+    if (amount <= 0 || amount > remaining) redirect(back({ refundError: "The refund amount must be more than zero and no more than the amount still refundable.", reason }));
+    redirect(back({ refundConfirm: "1", amount: (amount / 100).toFixed(2), reason }));
+  }
+  const headerList = await headers();
+  const result = await refundOrderForStore({
+    storeId: store.id,
+    orderId: order.id,
+    amountCents: parsed.amountCents,
+    reason,
+    origin: requestOrigin(headerList),
+  });
+  if (!result.ok) redirect(back({ refundError: result.error, amount: amountText, reason }));
+  redirect(back({
+    refunded: String(result.amountCents),
+    ...(result.warning ? { refundWarning: result.warning } : {}),
+    ...(result.emailError ? { refundEmailError: result.emailError } : {}),
+  }));
 }

@@ -19,6 +19,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <p>Stripe notifies the store when payment finishes. If you closed the window early, the receipt still arrives after the webhook.</p>
         ) : null}
         {order.status === "failed" ? <p>The payment did not complete.</p> : null}
+        {order.status === "refunded" || order.status === "cancelled" ? <p>This order was cancelled and refunded.</p> : null}
+        {order.status === "partially_refunded" ? <p>This order was partially refunded.</p> : null}
         <ul>
           {order.items.map((item) => (
             <li key={item.id}>{item.title} × {item.quantity} — {formatMoney(item.priceCents * item.quantity, order.currency)}</li>
